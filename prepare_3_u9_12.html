@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepare 3 - Review (Units 9-12)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-y: scroll;
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .result-correct { color: #16a34a; }
+        .result-incorrect { color: #dc2626; }
+        .input-correct {
+            border-color: #16a34a !important;
+            box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+        }
+        .input-incorrect {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+        }
+        .screen {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quiz-option.selected {
+            background-color: #38bdf8;
+            color: white;
+            border-color: #0ea5e9;
+        }
+        .quiz-option.correct {
+            background-color: #22c55e;
+            color: white;
+            border-color: #16a34a;
+        }
+        .quiz-option.incorrect {
+            background-color: #ef4444;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        /* Custom Scrollbar for Drag and Drop */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="main-container" class="container mx-auto p-4 md:p-8 max-w-5xl">
+        <!-- Screen 1: Home Screen -->
+        <div id="home-screen" class="screen">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Prepare 3 - Review</h1>
+                <p class="text-slate-600 mt-2">Select a unit to begin (Units 9-12).</p>
+            </header>
+            <nav id="unit-selection" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                <button onclick="displayUnit(9)" class="unit-btn bg-white hover:bg-sky-100 text-sky-700 font-semibold py-6 px-4 border border-sky-200 rounded-lg shadow-sm transition-all duration-200 text-lg">Unit 9</button>
+                <button onclick="displayUnit(10)" class="unit-btn bg-white hover:bg-teal-100 text-teal-700 font-semibold py-6 px-4 border border-teal-200 rounded-lg shadow-sm transition-all duration-200 text-lg">Unit 10</button>
+                <button onclick="displayUnit(11)" class="unit-btn bg-white hover:bg-amber-100 text-amber-700 font-semibold py-6 px-4 border border-amber-200 rounded-lg shadow-sm transition-all duration-200 text-lg">Unit 11</button>
+                <button onclick="displayUnit(12)" class="unit-btn bg-white hover:bg-indigo-100 text-indigo-700 font-semibold py-6 px-4 border border-indigo-200 rounded-lg shadow-sm transition-all duration-200 text-lg">Unit 12</button>
+            </nav>
+        </div>
+
+        <!-- Screen 2: Unit Main Menu (Vocab/Grammar) -->
+        <div id="unit-screen" class="screen hidden"></div>
+
+        <!-- Screen 3: Content Screen (Categories or Activity) -->
+        <div id="content-screen" class="screen hidden"></div>
+    </div>
+
+    <script>
+        const vocabData = {
+            9: {
+                "Sports and Activities": [
+                    { word: "badminton", ipa: "/ˈbædmɪntən/", hint: "A sport played over a net with a racket and a shuttlecock." },
+                    { word: "board game", ipa: "/ˈbɔːd ɡeɪm/", hint: "A game like chess or Monopoly played on a table." },
+                    { word: "card game", ipa: "/ˈkɑːd ɡeɪm/", hint: "A game played with a pack of playing cards." },
+                    { word: "climbing", ipa: "/ˈklaɪmɪŋ/", hint: "The sport of going up rocks or mountains." },
+                    { word: "cricket", ipa: "/ˈkrɪkɪt/", hint: "A bat-and-ball game played between two teams of eleven." },
+                    { word: "dance class", ipa: "/ˈdɑːns klɑːs/", hint: "A lesson where you learn to move to music." },
+                    { word: "diving", ipa: "/ˈdaɪvɪŋ/", hint: "The sport of jumping into water head first." },
+                    { word: "fishing", ipa: "/ˈfɪʃɪŋ/", hint: "The activity of catching fish with a rod and line." },
+                    { word: "fitness class", ipa: "/ˈfɪtnəs klɑːs/", hint: "A group exercise session at a gym to get healthy." },
+                    { word: "golf", ipa: "/ɡɒlf/", hint: "A game where you hit a small hard ball into a hole with a club." },
+                    { word: "karate", ipa: "/kəˈrɑːti/", hint: "A Japanese martial art using hands and feet." },
+                    { word: "puzzle", ipa: "/ˈpʌzl/", hint: "A game or toy that tests your thinking, like a jigsaw." },
+                    { word: "skateboarding", ipa: "/ˈskeɪtbɔːdɪŋ/", hint: "Riding and performing tricks on a short board with wheels." },
+                    { word: "skiing", ipa: "/ˈskiːɪŋ/", hint: "Moving over snow wearing long flat runners on your feet." },
+                    { word: "video game", ipa: "/ˈvɪdiəʊ ɡeɪm/", hint: "A game played on a console, computer, or TV screen." }
+                ],
+                "Sports Vocabulary": [
+                    { word: "champion", hint: "The person or team who wins a competition." },
+                    { word: "fan", hint: "A person who strongly supports a sports team or athlete." },
+                    { word: "prize", hint: "A reward, like money or a cup, for winning a competition." },
+                    { word: "professional", hint: "Doing sports as a paid job rather than just a hobby." },
+                    { word: "take part", hint: "To be involved in an activity or join a competition." },
+                    { word: "tournament", hint: "A large competition with a series of games to find an overall winner." }
+                ],
+                "Suffix -er": [
+                    { word: "cleaner", hint: "A person whose job is to clean rooms or buildings." },
+                    { word: "climber", hint: "A person who climbs rocks or mountains." },
+                    { word: "dancer", hint: "A person who dances professionally or as a hobby." },
+                    { word: "diver", hint: "A person who dives underwater, often with equipment." },
+                    { word: "golfer", hint: "A person who plays golf." },
+                    { word: "photographer", hint: "A person who takes photos with a camera." },
+                    { word: "runner", hint: "A person who runs, often in races." },
+                    { word: "singer", hint: "A person who sings songs." },
+                    { word: "skier", hint: "A person who skis on snow." },
+                    { word: "swimmer", hint: "A person who swims." },
+                    { word: "teacher", hint: "A person who teaches students in a school." },
+                    { word: "worker", hint: "A person who works, usually doing manual or office labor." }
+                ]
+            },
+            10: {
+                "People": [
+                    { word: "best friend", hint: "Your absolute closest and favorite friend." },
+                    { word: "classmate", hint: "Someone who is in the same class as you at school." },
+                    { word: "close friend", hint: "A very good friend who you know well and trust." },
+                    { word: "contact", hint: "A person you know and have the details for (e.g. on your phone)." },
+                    { word: "guest", hint: "A person you invite to your house or an event." },
+                    { word: "member", hint: "A person who belongs to a club, gym, or group." },
+                    { word: "neighbour", hint: "A person who lives right next door or very near you." },
+                    { word: "old friend", hint: "A friend you have known for a very long time." },
+                    { word: "penfriend", hint: "Someone you write letters or emails to, often in another country." },
+                    { word: "relative", hint: "A member of your family, like an aunt or cousin." }
+                ],
+                "Internet Nouns and Verbs": [
+                    { word: "blog", hint: "A regularly updated website or online diary." },
+                    { word: "download", hint: "To copy a file from the internet to your device." },
+                    { word: "link", hint: "A clickable word or image that takes you to another webpage." },
+                    { word: "menu", hint: "A list of navigation options on a website." },
+                    { word: "message board", hint: "An online forum where people can post and discuss topics." },
+                    { word: "post", hint: "To put a message, comment, or photo on social media." },
+                    { word: "record", hint: "To capture video or audio using your device." },
+                    { word: "save", hint: "To keep a document or file safely on your computer." },
+                    { word: "search", hint: "To look for information on Google or another search engine." },
+                    { word: "site", hint: "Short for website." },
+                    { word: "the web", hint: "Another name for the World Wide internet." },
+                    { word: "upload", hint: "To send a file or photo from your device to the internet." }
+                ]
+            },
+            11: {
+                "Places in a City": [
+                    { word: "art gallery", hint: "paintings, exhibitions, artists" },
+                    { word: "cathedral", hint: "large, church, religion" },
+                    { word: "embassy", hint: "government, foreign country, passports" },
+                    { word: "fountain", hint: "water, park, decorative" },
+                    { word: "mosque", hint: "Islam, pray, minaret" },
+                    { word: "old town", hint: "historic, centre, traditional" },
+                    { word: "palace", hint: "king, queen, royal" },
+                    { word: "shopping area", hint: "stores, buy, clothes" },
+                    { word: "skyscraper", hint: "tall, building, city" },
+                    { word: "sports centre", hint: "swimming, gym, courts" },
+                    { word: "stadium", hint: "football, match, seats" },
+                    { word: "statue", hint: "stone, figure, monument" },
+                    { word: "temple", hint: "worship, religion, ancient" }
+                ],
+                "Uncountable Nouns": [
+                    { word: "electricity", hint: "plug, wire, battery &rarr;" },
+                    { word: "food", hint: "apple, bread, burger &rarr;" },
+                    { word: "furniture", hint: "table, sofa, wardrobe &rarr;" },
+                    { word: "homework", hint: "essay, math problem, worksheet &rarr;" },
+                    { word: "information", hint: "fact, detail, statistic &rarr;" },
+                    { word: "jewellery", hint: "ring, necklace, bracelet &rarr;" },
+                    { word: "luggage", hint: "suitcase, bag, backpack &rarr;" },
+                    { word: "money", hint: "coin, banknote, dollar &rarr;" },
+                    { word: "news", hint: "report, article, broadcast &rarr;" },
+                    { word: "staff", hint: "employee, worker, manager &rarr;" },
+                    { word: "traffic", hint: "car, bus, truck &rarr;" },
+                    { word: "wildlife", hint: "tiger, bird, elephant &rarr;" }
+                ]
+            },
+            12: {
+                "Types of Film": [
+                    { word: "action film", hint: "A movie with lots of fighting, car chases, and explosions." },
+                    { word: "adventure film", hint: "A movie about exciting journeys and exploring new places." },
+                    { word: "animated film", hint: "A movie made with drawings or computer graphics, not real actors." },
+                    { word: "comedy", hint: "A funny movie that makes you laugh." },
+                    { word: "documentary", hint: "A film that gives facts and information about real subjects." },
+                    { word: "horror", hint: "A scary movie designed to frighten you." },
+                    { word: "science fiction", hint: "A movie set in the future, often in space or with aliens." },
+                    { word: "thriller", hint: "A very exciting movie, usually about a crime or mystery." }
+                ],
+                "Conjunctions": [
+                    { word: "and", hint: "I bought a sandwich <i class='text-slate-400 mx-1'>___</i> a bottle of water." },
+                    { word: "because", hint: "We didn't go to the beach <i class='text-slate-400 mx-1'>___</i> it was raining." },
+                    { word: "but", hint: "I wanted to buy the shoes <i class='text-slate-400 mx-1'>___</i> they were too expensive." },
+                    { word: "if", hint: "We will play tennis <i class='text-slate-400 mx-1'>___</i> the weather is nice." },
+                    { word: "or", hint: "You can have tea <i class='text-slate-400 mx-1'>___</i> you can have coffee." },
+                    { word: "so", hint: "I was very tired <i class='text-slate-400 mx-1'>___</i> I went to bed early." },
+                    { word: "that", hint: "She told me <i class='text-slate-400 mx-1'>___</i> she was moving to London." },
+                    { word: "when", hint: "I was reading a book <i class='text-slate-400 mx-1'>___</i> the phone rang." },
+                    { word: "where", hint: "This is the park <i class='text-slate-400 mx-1'>___</i> we played football." },
+                    { word: "while", hint: "He was listening to music <i class='text-slate-400 mx-1'>___</i> he was doing his homework." }
+                ]
+            }
+        };
+
+        const grammarData = {
+            9: {
+                theory: `
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">must / mustn't</h3>
+                            <div class="overflow-x-auto mb-4">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Positive</td><td class="p-2 border border-slate-200">I / You / He / She / It / We / They <strong>must</strong> go.</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Negative</td><td class="p-2 border border-slate-200">I / You / He / She / It / We / They <strong>mustn't</strong> go.</td></tr>
+                                </table>
+                            </div>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>We use <em>must</em> and <em>mustn't</em> to talk about rules and obligations.<br><em class="text-slate-500">You <strong>must</strong> switch off your mobile phone in class.</em><br><em class="text-slate-500">You <strong>mustn't</strong> eat or drink in the classroom.</em></li>
+                                <li>We don't often use <em>must</em> in the question form. We prefer to use <em>Do (I, you, etc.) have to ... ?</em><br><em class="text-slate-500"><strong>Do I have to</strong> wear a swimming hat?</em></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2 mt-6">have to / don't have to</h3>
+                            <div class="overflow-x-auto mb-4">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Positive</td><td class="p-2 border border-slate-200">I / You / We / They <strong>have to</strong> go.<br>He / She / It <strong>has to</strong> go.</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Negative</td><td class="p-2 border border-slate-200">I / You / We / They <strong>don't</strong> (do not) <strong>have to</strong> go.<br>He / She / It <strong>doesn't</strong> (does not) <strong>have to</strong> go.</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Questions</td><td class="p-2 border border-slate-200"><strong>Do</strong> I / you / we / they <strong>have to</strong> go?<br><strong>Does</strong> he / she / it <strong>have to</strong> go?</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/4">Short answers</td><td class="p-2 border border-slate-200">Yes, I / you / we / they <strong>do</strong>. / Yes, he / she / it <strong>does</strong>.<br>No, I / you / we / they <strong>don't</strong>. / No, he / she / it <strong>doesn't</strong>.</td></tr>
+                                </table>
+                            </div>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>We use <em>have to</em> to say something is necessary and <em>don't have to</em> to say something isn't necessary.<br><em class="text-slate-500">You <strong>have to</strong> bring sandwiches. (= you need to bring)<br>but You <strong>don't have to</strong> bring a drink. (= you don't need to bring)</em></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2 mt-6">must and have to</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li><em>Must</em> and <em>have to</em> are similar.<br><em class="text-slate-500">I've got a test tomorrow. I <strong>must</strong> study.</em> or <em>I <strong>have to</strong> study.</em></li>
+                                <li><em>Mustn't</em> and <em>don't have to</em> are different.<br><em class="text-slate-500">You <strong>mustn't</strong> be late for class. (= you can't be late. It's the rule.)</em><br><em class="text-slate-500">You <strong>don't have to</strong> bring your own equipment. (= it isn't necessary but you can if you want.)</em></li>
+                                <li>In the past, we use <strong>had to</strong> for <em>must</em> and <em>have to</em>.<br><em class="text-slate-500">I didn't watch the film because I <strong>had to</strong> study.</em></li>
+                                <li>The past of <em>don't have to</em> and <em>do you have to</em> is <strong>didn't have to</strong> and <strong>did you have to</strong>.<br><em class="text-slate-500"><strong>Did you have to</strong> stay at school late yesterday? No, I didn't.</em><br><em class="text-slate-500">My mum <strong>didn't have to</strong> go to work this morning, so she drove me to school.</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                activity: [
+                    { q: "You ___ switch off your mobile phone in class.", o: ["must", "don't have to"], a: 0 },
+                    { q: "You ___ bring your own equipment, but you can if you want.", o: ["mustn't", "don't have to"], a: 1 },
+                    { q: "___ wear a swimming hat in the pool?", o: ["Do I have to", "Must I"], a: 0 },
+                    { q: "I've got a test tomorrow. I ___ study.", o: ["mustn't", "have to"], a: 1 },
+                    { q: "My sister ___ practice the piano every day.", o: ["has to", "have to"], a: 0 },
+                    { q: "You ___ be late for class! It's the rule.", o: ["don't have to", "mustn't"], a: 1 },
+                    { q: "I couldn't go to the party because I ___ finish my homework.", o: ["had to", "must"], a: 0 },
+                    { q: "We ___ go to school yesterday because it was a holiday.", o: ["didn't have to", "mustn't"], a: 0 },
+                    { q: "You ___ eat or drink in the computer room.", o: ["mustn't", "don't have to"], a: 0 },
+                    { q: "My mum ___ go to work this morning, so she drove me to school.", o: ["didn't have to", "hadn't to"], a: 0 }
+                ]
+            },
+            10: {
+                theory: `
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Verb Patterns – Gerunds and Infinitives</h3>
+                            <ul class="list-disc list-inside space-y-4 text-slate-700">
+                                <li>When we use two verbs together in a sentence, the second verb is usually a <strong>gerund</strong> (<em>sleeping, swimming</em>, etc.) or an <strong>infinitive</strong> (<em>to sleep, to swim</em>).<br><em class="text-slate-500">I <strong>want to meet</strong> my new neighbours.</em><br><em class="text-slate-500">I <strong>don't mind helping</strong> close friends.</em></li>
+                                <li>We use an <strong>infinitive</strong> after some verbs.<br><em class="text-slate-500">We <strong>hope to see</strong> you soon.</em><br><em class="text-slate-500">He's <strong>learning to play</strong> the guitar.</em></li>
+                                <li>We use a <strong>gerund</strong> after other verbs.<br><em class="text-slate-500">He <strong>finished doing</strong> his homework and watched TV.</em><br><em class="text-slate-500">My dad <strong>enjoys playing</strong> chess.</em></li>
+                                <li>We can use a <strong>gerund</strong> or an <strong>infinitive</strong> after these verbs: <em>start, begin, prefer, like, love</em>.<br><em class="text-slate-500">We went to the beach, but then it <strong>started raining</strong>. or ... it <strong>started to rain</strong>.</em></li>
+                                <li>We also use a <strong>gerund</strong> after prepositions (<em>at, in, for</em>, etc.).<br><em class="text-slate-500">Thank you <strong>for inviting</strong> me to your party.</em><br><em class="text-slate-500">I'm thinking <strong>of buying</strong> a new bike.</em></li>
+                                <li>We can use a <strong>gerund</strong> as the subject of a verb.<br><em class="text-slate-500"><strong>Joining</strong> the film club was a really good idea.</em></li>
+                            </ul>
+                            
+                            <div class="overflow-x-auto mt-6 mb-4">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 w-1/3">verb + gerund</td><td class="p-2 border border-slate-200">finish, don't mind, enjoy, miss</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50">verb + infinitive</td><td class="p-2 border border-slate-200">decide, choose, learn, help, hope, plan, want, need</td></tr>
+                                    <tr><td class="p-2 border border-slate-200 font-bold bg-slate-50">verb + gerund OR verb + infinitive</td><td class="p-2 border border-slate-200">start, begin, prefer, like, love</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                activity: [
+                    { q: "I want ___ my new neighbours.", o: ["to meet", "meeting"], a: 0 },
+                    { q: "My dad enjoys ___ chess.", o: ["to play", "playing"], a: 1 },
+                    { q: "We hope ___ you soon.", o: ["seeing", "to see"], a: 1 },
+                    { q: "I don't mind ___ close friends.", o: ["helping", "to help"], a: 0 },
+                    { q: "Thank you for ___ me to your party.", o: ["inviting", "to invite"], a: 0 },
+                    { q: "___ the film club was a really good idea.", o: ["To join", "Joining"], a: 1 },
+                    { q: "He finished ___ his homework.", o: ["doing", "to do"], a: 0 },
+                    { q: "She's learning ___ the guitar.", o: ["playing", "to play"], a: 1 },
+                    { q: "I'm thinking of ___ a new bike.", o: ["buying", "to buy"], a: 0 },
+                    { q: "My friends decided ___ to the beach.", o: ["going", "to go"], a: 1 }
+                ]
+            },
+            11: {
+                theory: `
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Determiners: a/an / the</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>We use <strong>a</strong> or <strong>an</strong> when we introduce something for the first time and when we talk about things in general.<br><em class="text-slate-500">I visited <strong>a</strong> museum in Paris.</em></li>
+                                <li>We use <strong>the</strong> when we talk about something already mentioned.<br><em class="text-slate-500">I visited a museum. <strong>The</strong> museum was very old.</em></li>
+                                <li>We use <strong>the</strong> before superlatives, and words like <em>first, second</em>.<br><em class="text-slate-500">London is <strong>the biggest</strong> city in England.</em></li>
+                                <li>We use <strong>the</strong> when there is only one of something.<br><em class="text-slate-500">I went to <strong>the</strong> sea to swim.</em></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2 mt-6">both / all</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>We use <strong>both</strong> to talk about two things.<br><em class="text-slate-500"><strong>Both</strong> Rachel and Ruth enjoy going to the theatre.</em></li>
+                                <li>We use <strong>all</strong> to talk about a total number of people or things (more than two).<br><em class="text-slate-500">We visited <strong>all</strong> the museums in the city.</em></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2 mt-6">another / other</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>We use <strong>another</strong> with a singular noun to talk about 'one other' person or thing.<br><em class="text-slate-500">This café is closed. There's <strong>another</strong> one over there.</em></li>
+                                <li>We use <strong>other</strong> with plural nouns and uncountable nouns.<br><em class="text-slate-500">My sister wanted to visit <strong>other</strong> places.</em></li>
+                                <li>We use <strong>the other</strong> to talk about specific things already mentioned.<br><em class="text-slate-500">We didn't eat in <strong>the other</strong> restaurant.</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                activity: [
+                    { q: "We went to St Malo. It's ___ town in France.", o: ["a", "an", "the", "-"], a: 0 },
+                    { q: "We swam in ___ sea every day.", o: ["a", "an", "the", "-"], a: 2 },
+                    { q: "What was the name of ___ restaurant we ate at?", o: ["a", "an", "the", "-"], a: 2 },
+                    { q: "It was ___ nicest t-shirt in the shop.", o: ["a", "an", "the", "-"], a: 2 },
+                    { q: "You're ___ first person to buy me a present.", o: ["a", "an", "the", "-"], a: 2 },
+                    { q: "This pencil is broken. Can I have ___ one?", o: ["another", "other", "the other", "others"], a: 0 },
+                    { q: "___ my parents work in the city centre.", o: ["Both", "All", "Another", "Other"], a: 0 },
+                    { q: "I'd like to study ___ maths and science when I go to university.", o: ["all", "both", "another", "other"], a: 1 },
+                    { q: "My dad's got five brothers and sisters. They ___ live near us.", o: ["both", "all", "another", "other"], a: 1 },
+                    { q: "The website didn't give me much information, so I had to look at ___ websites.", o: ["another", "other", "the other", "both"], a: 1 }
+                ]
+            },
+            12: {
+                theory: `
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Relative Pronouns: who, which, that</h3>
+                            <p class="text-slate-600 mb-4">We use <strong>who</strong>, <strong>which</strong>, and <strong>that</strong> with a short sentence (or clause) to give more information about people or things.</p>
+                            <ul class="list-disc list-inside space-y-4 text-slate-700">
+                                <li>We use <strong>who</strong> with people.<br><em class="text-slate-500">A fan is a person <strong>who</strong> loves watching, reading or listening to something.</em></li>
+                                <li>We use <strong>which</strong> with things.<br><em class="text-slate-500">Horror is a type of film <strong>which</strong> is too frightening for young children.</em></li>
+                                <li>We can use <strong>that</strong> for people or things.<br><em class="text-slate-500">My sister is someone <strong>that</strong> loves all science fiction stories.</em><br><em class="text-slate-500">3D films are films <strong>that</strong> make everything seem more real.</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                activity: [
+                    { q: "An actor is a person. He plays a part in a film.", a: "An actor is a person who/that plays a part in a film." },
+                    { q: "A thriller is a type of film. It is very exciting.", a: "A thriller is a type of film which/that is very exciting." },
+                    { q: "A fan is a person. He loves watching sports.", a: "A fan is a person who/that loves watching sports." },
+                    { q: "Horror is a type of film. It is too frightening for children.", a: "Horror is a type of film which/that is too frightening for children." },
+                    { q: "My sister is someone. She loves science fiction.", a: "My sister is someone who/that loves science fiction." },
+                    { q: "I have a friend. He speaks Spanish.", a: "I have a friend who/that speaks Spanish." },
+                    { q: "We saw a car. It was driving very fast.", a: "We saw a car which/that was driving very fast." },
+                    { q: "He is the boy. He won the competition.", a: "He is the boy who/that won the competition." },
+                    { q: "This is the book. I read it yesterday.", a: "This is the book which/that I read yesterday." },
+                    { q: "She is the teacher. She helps us with math.", a: "She is the teacher who/that helps us with math." }
+                ]
+            }
+        };
+
+        let soundsReady = false;
+        const clickSound = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.1 } }).toDestination();
+        const correctSound = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.005, decay: 0.2, sustain: 0.0, release: 0.2 } }).toDestination();
+        const incorrectSound = new Tone.Synth({ oscillator: { type: "square" }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.3 } }).toDestination();
+
+        async function initAudio() { if (!soundsReady) { try { await Tone.start(); soundsReady = true; } catch (e) { console.error("Audio context failed", e); } } }
+        function playSound(sound, note = "C4") { if (soundsReady) sound.triggerAttackRelease(note, "8n", Tone.now()); }
+        
+        const screens = document.querySelectorAll('.screen');
+        const unitScreen = document.getElementById('unit-screen');
+        const contentScreen = document.getElementById('content-screen');
+
+        function showScreen(screenId) {
+            screens.forEach(screen => screen.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function goHome() { playSound(clickSound); showScreen('home-screen'); }
+
+        function displayUnit(unitNumber) {
+            initAudio();
+            playSound(clickSound);
+            unitScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-3xl md:text-4xl font-bold text-slate-900">Unit ${unitNumber}</h1><p class="text-slate-600 mt-2">Select a section to review.</p></header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto">
+                    <button onclick="displayVocabCategories(${unitNumber})" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-8 px-4 border border-slate-200 rounded-lg shadow-sm transition-all duration-200 text-xl">Vocabulary</button>
+                    <button onclick="displayGrammarMenu(${unitNumber})" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-8 px-4 border border-slate-200 rounded-lg shadow-sm transition-all duration-200 text-xl">Grammar</button>
+                </div>
+                <div class="text-center mt-8"><button onclick="goHome()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Home</button></div>`;
+            showScreen('unit-screen');
+        }
+
+        function displayVocabCategories(unitNumber) {
+            playSound(clickSound);
+            const categories = Object.keys(vocabData[unitNumber]);
+            contentScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">Unit ${unitNumber} Vocabulary</h1><p class="text-slate-600 mt-2">Select a category.</p></header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                    ${categories.map(category => `<button onclick="displayVocabActivity(${unitNumber}, '${category}')" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-6 px-4 border border-slate-200 rounded-lg shadow-sm transition-all duration-200 text-lg">${category}</button>`).join('')}
+                </div>
+                <div class="text-center mt-8"><button onclick="displayUnit(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Unit ${unitNumber} Menu</button></div>`;
+            showScreen('content-screen');
+        }
+        
+        function displayGrammarMenu(unitNumber) {
+            playSound(clickSound);
+            contentScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">Unit ${unitNumber} Grammar</h1><p class="text-slate-600 mt-2">Select a section.</p></header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto">
+                    <button onclick="displayGrammarTheory(${unitNumber})" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-8 px-4 border border-slate-200 rounded-lg shadow-sm transition-all duration-200 text-xl">Theory</button>
+                    <button onclick="displayGrammarActivity(${unitNumber})" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-8 px-4 border border-slate-200 rounded-lg shadow-sm transition-all duration-200 text-xl">Activity</button>
+                </div>
+                <div class="text-center mt-8"><button onclick="displayUnit(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Unit ${unitNumber} Menu</button></div>`;
+            showScreen('content-screen');
+        }
+
+        window.drag = function(ev) {
+            ev.dataTransfer.setData("text/plain", ev.target.dataset.word);
+            ev.dataTransfer.setData("elementId", ev.target.id);
+        };
+        
+        window.allowDrop = function(ev) {
+            ev.preventDefault();
+            let target = ev.target;
+            if (target.tagName === 'SPAN') target = target.parentElement;
+            if (!target.classList.contains('dropped') && !target.classList.contains('has-answer')) {
+                target.classList.add('bg-sky-100', 'border-sky-400');
+            }
+        };
+        
+        window.dragLeave = function(ev) {
+            let target = ev.target;
+            if (target.tagName === 'SPAN') target = target.parentElement;
+            target.classList.remove('bg-sky-100', 'border-sky-400');
+        };
+        
+        window.drop = function(ev, correctWord, uniqueId) {
+            ev.preventDefault();
+            let dropTarget = ev.target;
+            if (dropTarget.tagName === 'SPAN') dropTarget = dropTarget.parentElement;
+            
+            dropTarget.classList.remove('bg-sky-100', 'border-sky-400');
+            
+            const draggedWord = ev.dataTransfer.getData("text/plain");
+            const elementId = ev.dataTransfer.getData("elementId");
+
+            if (!draggedWord) return;
+
+            if (draggedWord.toLowerCase() === correctWord.toLowerCase()) {
+                playSound(correctSound, "C5");
+                dropTarget.classList.add('dropped'); 
+                dropTarget.innerHTML = `<span class="font-bold text-green-700">${draggedWord}</span>`;
+                dropTarget.classList.replace('border-slate-300', 'border-green-500');
+                dropTarget.classList.replace('border-dashed', 'border-solid');
+                dropTarget.classList.replace('bg-slate-50', 'bg-green-50');
+                dropTarget.removeAttribute('ondrop');
+                dropTarget.removeAttribute('ondragover');
+                
+                document.getElementById(elementId).style.visibility = 'hidden';
+            } else {
+                playSound(incorrectSound, "C3");
+                const originalHTML = dropTarget.innerHTML;
+                dropTarget.innerHTML = `<span class="text-red-500 text-sm font-bold">Try again</span>`;
+                dropTarget.classList.replace('border-slate-300', 'border-red-400');
+                dropTarget.classList.replace('bg-slate-50', 'bg-red-50');
+                setTimeout(() => {
+                    if (!dropTarget.classList.contains('dropped')) {
+                        dropTarget.innerHTML = originalHTML;
+                        dropTarget.classList.replace('border-red-400', 'border-slate-300');
+                        dropTarget.classList.replace('bg-red-50', 'bg-slate-50');
+                    }
+                }, 1000);
+            }
+        };
+
+        // --- Deferred Drop Logic for Unit 12 Conjunctions ---
+        window.dropDeferredText = function(ev, dropTargetId) {
+            ev.preventDefault();
+            let dropTarget = document.getElementById(dropTargetId);
+            
+            dropTarget.classList.remove('bg-sky-100', 'border-sky-400');
+            
+            const draggedWord = ev.dataTransfer.getData("text/plain");
+            const elementId = ev.dataTransfer.getData("elementId");
+
+            if (!draggedWord) return;
+
+            // Restore previous word to word bank if exists
+            if (dropTarget.dataset.currentWordId) {
+                const prevElement = document.getElementById(dropTarget.dataset.currentWordId);
+                if(prevElement) prevElement.style.visibility = 'visible';
+            }
+
+            dropTarget.classList.add('has-answer'); 
+            dropTarget.innerHTML = `<span class="font-bold text-sky-700 cursor-pointer" onclick="returnWordToBank('${dropTargetId}')" title="Click to remove">${draggedWord}</span>`;
+            dropTarget.dataset.userAnswer = draggedWord;
+            dropTarget.dataset.currentWordId = elementId;
+            
+            document.getElementById(elementId).style.visibility = 'hidden';
+        };
+
+        window.returnWordToBank = function(dropTargetId) {
+            let dropTarget = document.getElementById(dropTargetId);
+            if (dropTarget.dataset.currentWordId) {
+                const prevElement = document.getElementById(dropTarget.dataset.currentWordId);
+                if(prevElement) prevElement.style.visibility = 'visible';
+            }
+            dropTarget.innerHTML = `<span class="text-slate-400 text-sm">Drop here</span>`;
+            dropTarget.dataset.userAnswer = "";
+            dropTarget.dataset.currentWordId = "";
+            dropTarget.classList.remove('has-answer');
+        };
+
+        window.checkAllConjunctions = function() {
+            playSound(clickSound);
+            const dropzones = document.querySelectorAll('.drop-zone-deferred');
+            let score = 0;
+            let total = dropzones.length;
+            
+            dropzones.forEach(dz => {
+                const userAnswer = dz.dataset.userAnswer || "";
+                const correctAnswer = dz.dataset.correct;
+                
+                if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+                    score++;
+                    dz.classList.replace('border-slate-300', 'border-green-500');
+                    dz.classList.replace('border-dashed', 'border-solid');
+                    dz.classList.replace('bg-slate-50', 'bg-green-50');
+                    dz.classList.remove('border-red-400', 'bg-red-50');
+                    dz.innerHTML = `<span class="font-bold text-green-700">${userAnswer}</span>`;
+                } else {
+                    dz.classList.replace('border-slate-300', 'border-red-400');
+                    dz.classList.replace('border-dashed', 'border-solid');
+                    dz.classList.replace('bg-slate-50', 'bg-red-50');
+                    dz.classList.remove('border-green-500', 'bg-green-50');
+                    if (userAnswer) {
+                        dz.innerHTML = `<span class="font-bold text-red-600 line-through mr-2">${userAnswer}</span><span class="text-sm font-bold text-green-600">${correctAnswer}</span>`;
+                    } else {
+                        dz.innerHTML = `<span class="text-sm font-bold text-green-600">${correctAnswer}</span>`;
+                    }
+                }
+                
+                // Disable further drops and clicks
+                dz.removeAttribute('ondrop');
+                dz.removeAttribute('ondragover');
+                dz.removeAttribute('ondragleave');
+                const span = dz.querySelector('span');
+                if(span) span.onclick = null;
+                span.classList.remove('cursor-pointer');
+            });
+            
+            const resultEl = document.getElementById('conj-result-overall');
+            if (score === total) {
+                playSound(correctSound, "C5");
+                resultEl.textContent = `Perfect! You got ${score} out of ${total} correct! 🎉`;
+                resultEl.className = "text-xl font-bold mt-4 text-green-600";
+            } else {
+                playSound(incorrectSound, "C3");
+                resultEl.textContent = `You got ${score} out of ${total} correct. Review the corrections.`;
+                resultEl.className = "text-xl font-bold mt-4 text-amber-600";
+            }
+        };
+
+        window.openMysteryBox = function(uniqueId) {
+            playSound(clickSound);
+            const box = document.getElementById(`mystery-box-${uniqueId}`);
+            box.style.opacity = '0';
+            box.style.pointerEvents = 'none';
+            
+            const flipCard = document.getElementById(`flip-card-${uniqueId}`);
+            flipCard.style.opacity = '1';
+            flipCard.style.pointerEvents = 'auto';
+        };
+
+        window.checkAndFlip = function(uniqueId) {
+            const inputEl = document.getElementById(`input-${uniqueId}`);
+            const userAnswer = inputEl.value.trim().toLowerCase();
+            const correctAnswer = inputEl.dataset.answer;
+            const resultMsg = document.getElementById(`result-msg-${uniqueId}`);
+            
+            if (!userAnswer) {
+                 inputEl.classList.add('border-red-500', 'bg-red-50');
+                 setTimeout(() => inputEl.classList.remove('border-red-500', 'bg-red-50'), 800);
+                 return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                playSound(correctSound, "C5");
+                resultMsg.textContent = "Correct! 🎉";
+                resultMsg.className = "text-lg font-bold mb-2 text-green-600";
+            } else {
+                playSound(incorrectSound, "C3");
+                resultMsg.textContent = "Not quite!";
+                resultMsg.className = "text-lg font-bold mb-2 text-red-600";
+            }
+
+            // Trigger the 3D CSS flip
+            document.getElementById(`flip-card-${uniqueId}`).classList.add('rotate-y-180');
+        };
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function displayVocabActivity(unitNumber, categoryName) {
+            playSound(clickSound);
+            const originalWords = vocabData[unitNumber][categoryName];
+            const words = shuffleArray([...originalWords]);
+
+            // Drag and Drop Layout for Suffix -er (Unit 9) - Immediate Feedback
+            if (categoryName === "Suffix -er") {
+                const shuffledWords = shuffleArray([...words]);
+                
+                contentScreen.innerHTML = `
+                    <header class="text-center mb-8">
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${categoryName}</h1>
+                        <p class="text-slate-600 mt-2">Drag the correct job to match the description.</p>
+                    </header>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 items-start max-w-5xl mx-auto">
+                        <div class="w-full md:w-1/3 sticky top-4 bg-slate-100 p-4 rounded-xl shadow-inner border border-slate-200">
+                            <h3 class="font-bold mb-3 text-slate-700 text-center">Word Bank</h3>
+                            <div id="word-bank" class="flex flex-wrap gap-2 justify-center">
+                                ${shuffledWords.map((item, idx) => `
+                                    <div id="drag-${idx}" data-word="${item.word}" draggable="true" ondragstart="drag(event)" class="cursor-move bg-white border border-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-full shadow-sm hover:bg-sky-50 transition select-none">
+                                        ${item.word}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="w-full md:w-2/3 space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                            ${words.map((item, index) => {
+                                const uniqueId = `u${unitNumber}-c${categoryName.replace(/\s/g, '')}-${index}`;
+                                return `
+                                    <div class="card bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                                        <div class="flex-1">
+                                            <p class="text-slate-700">${item.hint}</p>
+                                        </div>
+                                        <div class="flex-shrink-0 w-36 h-12 border-2 border-dashed border-slate-300 bg-slate-50 rounded-lg flex items-center justify-center transition-colors" 
+                                             ondrop="drop(event, '${item.word}', '${uniqueId}')" 
+                                             ondragover="allowDrop(event)" 
+                                             ondragleave="dragLeave(event)">
+                                            <span class="text-slate-400 text-sm">Drop here</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-8">
+                        <button onclick="displayVocabCategories(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Vocabulary Categories</button>
+                    </div>
+                `;
+                showScreen('content-screen');
+                return;
+            }
+
+            // Drag and Drop Layout for Conjunctions (Unit 12) - Deferred Feedback
+            if (categoryName === "Conjunctions") {
+                const shuffledWords = shuffleArray([...words]);
+                
+                contentScreen.innerHTML = `
+                    <header class="text-center mb-8">
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${categoryName}</h1>
+                        <p class="text-slate-600 mt-2">Drag the correct conjunction to connect the sentences, then check your answers.</p>
+                    </header>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 items-start max-w-5xl mx-auto">
+                        <!-- Left: Word Bank -->
+                        <div class="w-full md:w-1/3 sticky top-4 bg-slate-100 p-4 rounded-xl shadow-inner border border-slate-200">
+                            <h3 class="font-bold mb-3 text-slate-700 text-center">Word Bank</h3>
+                            <div id="word-bank" class="flex flex-wrap gap-2 justify-center">
+                                ${shuffledWords.map((item, idx) => `
+                                    <div id="drag-conj-${idx}" data-word="${item.word}" draggable="true" ondragstart="drag(event)" class="cursor-move bg-white border border-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-full shadow-sm hover:bg-sky-50 transition select-none">
+                                        ${item.word}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Scrollable hints container -->
+                        <div class="w-full md:w-2/3 space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar" id="conjunctions-container">
+                            ${words.map((item, index) => {
+                                const uniqueId = `u${unitNumber}-conj-${index}`;
+                                return `
+                                    <div class="card bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                                        <div class="flex-1">
+                                            <p class="text-slate-700">${item.hint}</p>
+                                        </div>
+                                        <div id="dropzone-${uniqueId}" data-correct="${item.word}" class="flex-shrink-0 w-36 h-12 border-2 border-dashed border-slate-300 bg-slate-50 rounded-lg flex items-center justify-center transition-colors drop-zone-deferred" 
+                                             ondrop="dropDeferredText(event, 'dropzone-${uniqueId}')" 
+                                             ondragover="allowDrop(event)" 
+                                             ondragleave="dragLeave(event)">
+                                            <span class="text-slate-400 text-sm">Drop here</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                            
+                            <div class="mt-6 p-4 bg-white rounded-xl shadow-sm border border-slate-200 text-center">
+                                <button onclick="checkAllConjunctions()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg shadow-md w-full sm:w-auto">Check Answers</button>
+                                <p id="conj-result-overall" class="mt-4"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-8">
+                        <button onclick="displayVocabCategories(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Vocabulary Categories</button>
+                    </div>
+                `;
+                showScreen('content-screen');
+                return;
+            }
+
+            // Mystery Box Layout for Sports and Activities (Unit 9) and Internet Nouns and Verbs (Unit 10)
+            if (categoryName === "Internet Nouns and Verbs" || categoryName === "Sports and Activities") {
+                const isSports = categoryName === "Sports and Activities";
+                
+                contentScreen.innerHTML = `
+                    <header class="text-center mb-8">
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">${categoryName}</h1>
+                        <p class="text-slate-600 mt-2">Open the mystery box, read the ${isSports ? "IPA" : "hint"}, type the word, and say ${isSports ? "its meaning" : "it"} aloud before flipping!</p>
+                    </header>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        ${words.map((item, index) => {
+                            const uniqueId = `u${unitNumber}-c${categoryName.replace(/\s/g, '')}-${index}`;
+                            
+                            let frontContent = '';
+                            if (isSports) {
+                                frontContent = `
+                                    <div class="text-center mt-2">
+                                        <p class="text-xs text-slate-500 font-semibold tracking-wider uppercase mb-1">Pronunciation</p>
+                                        <p class="text-xl font-mono font-bold text-sky-600">${item.ipa}</p>
+                                    </div>
+                                `;
+                            } else {
+                                frontContent = `
+                                    <div class="text-center mt-2 h-20 overflow-y-auto">
+                                        <p class="text-xs text-slate-500 font-semibold tracking-wider uppercase mb-1">Hint</p>
+                                        <p class="text-sm font-medium text-slate-700">${item.hint}</p>
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <div class="w-full h-64 perspective-1000 relative">
+                                    <div id="mystery-box-${uniqueId}" class="absolute inset-0 bg-indigo-500 text-white flex flex-col items-center justify-center rounded-xl cursor-pointer hover:bg-indigo-600 transition-all duration-300 shadow-md z-10" onclick="openMysteryBox('${uniqueId}')">
+                                        <span class="text-5xl mb-3">🎁</span>
+                                        <span class="font-bold text-lg">Open Box</span>
+                                    </div>
+
+                                    <div id="flip-card-${uniqueId}" class="w-full h-full relative transition-transform duration-700 transform-style-3d opacity-0 pointer-events-none">
+                                        
+                                        <!-- FRONT -->
+                                        <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex flex-col justify-between z-10">
+                                            ${frontContent}
+                                            <div class="flex flex-col gap-2 mt-2">
+                                                <input type="text" id="input-${uniqueId}" data-answer="${item.word.toLowerCase()}" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 transition text-center" placeholder="Type word here...">
+                                                <p class="text-[10px] text-slate-400 text-center uppercase tracking-wide">Say ${isSports ? "it & explain" : "it out loud"}!</p>
+                                                <button onclick="checkAndFlip('${uniqueId}')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-4 rounded-md transition mt-1">Turn Over</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- BACK -->
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-50 border border-slate-200 rounded-xl shadow-sm p-4 flex flex-col justify-center items-center text-center">
+                                            <p id="result-msg-${uniqueId}" class="text-lg font-bold mb-2"></p>
+                                            <p class="text-2xl font-bold text-slate-800 mb-3 text-sky-700 capitalize">${item.word}</p>
+                                            ${isSports ? `
+                                            <div class="bg-white p-3 rounded border border-slate-200 w-full overflow-y-auto">
+                                                <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Meaning / Explanation</p>
+                                                <p class="text-sm text-slate-600 italic">"${item.hint}"</p>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="text-center mt-10">
+                        <button onclick="displayVocabCategories(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Vocabulary Categories</button>
+                    </div>
+                `;
+                showScreen('content-screen');
+                contentScreen.querySelectorAll('input[type="text"]').forEach(input => {
+                    input.addEventListener('keypress', e => e.key === 'Enter' && checkAndFlip(input.id.replace('input-', '')));
+                });
+                return;
+            }
+
+            // Standard layout for other vocabularies
+            contentScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">${categoryName}</h1><p class="text-slate-600 mt-2">Guess the word based on the hint.</p></header>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${words.map((item, index) => {
+                        const uniqueId = `u${unitNumber}-c${categoryName.replace(/\s/g, '')}-${index}`;
+                        
+                        let hintHtml = '';
+                        if (unitNumber === 11) {
+                            hintHtml = `<p class="text-slate-600">${item.hint}</p>`;
+                        } else {
+                            hintHtml = `<p class="text-slate-600">${item.hint} <span class="font-bold text-slate-800">${item.word.charAt(0)}...</span></p>`;
+                        }
+
+                        return `<div class="card bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                                    <div class="mb-3 min-h-[40px]">${hintHtml}</div>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="input-${uniqueId}" data-answer="${item.word.toLowerCase()}" class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition" placeholder="Type your guess...">
+                                        <button onclick="checkVocabAnswer('${uniqueId}')" class="flex-shrink-0 bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-4 rounded-md transition">Check</button>
+                                    </div>
+                                    <p id="result-${uniqueId}" class="result-text text-sm font-medium mt-2 h-5"></p>
+                                </div>`;
+                    }).join('')}
+                </div>
+                <div class="text-center mt-8"><button onclick="displayVocabCategories(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Vocabulary Categories</button></div>`;
+            showScreen('content-screen');
+            contentScreen.querySelectorAll('input[type="text"]').forEach(input => {
+                input.addEventListener('keypress', e => e.key === 'Enter' && checkVocabAnswer(input.id.replace('input-', '')));
+                input.addEventListener('input', () => {
+                    const uniqueId = input.id.replace('input-', '');
+                    document.getElementById(`result-${uniqueId}`).textContent = '';
+                    input.classList.remove('input-correct', 'input-incorrect');
+                });
+            });
+        }
+
+        function displayGrammarTheory(unitNumber) {
+            playSound(clickSound);
+            const theory = grammarData[unitNumber].theory;
+            contentScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">Unit ${unitNumber} Grammar Theory</h1></header>
+                ${theory}
+                <div class="text-center mt-8"><button onclick="displayGrammarMenu(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Grammar Menu</button></div>`;
+            showScreen('content-screen');
+        }
+        
+        function displayGrammarActivity(unitNumber) {
+            playSound(clickSound);
+            const activity = grammarData[unitNumber].activity;
+            
+            if (unitNumber === 12) {
+                contentScreen.innerHTML = `
+                    <header class="text-center mb-8">
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">Unit 12 Grammar Activity</h1>
+                        <p class="text-slate-600 mt-2">Say the combined sentence aloud, then tap the card to check!</p>
+                    </header>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                        ${activity.map((item, index) => {
+                            const uniqueId = `g12-${index}`;
+                            return `
+                                <div class="w-full h-48 perspective-1000 relative cursor-pointer" onclick="flipGrammarCard('${uniqueId}')">
+                                    <div id="g-flip-card-${uniqueId}" class="w-full h-full relative transition-transform duration-700 transform-style-3d">
+                                        <!-- FRONT -->
+                                        <div class="absolute inset-0 backface-hidden bg-white border border-slate-300 rounded-xl shadow-sm p-6 flex flex-col justify-center items-center text-center z-10 hover:bg-sky-50 transition">
+                                            <p class="text-sm text-slate-500 uppercase tracking-wide font-semibold mb-2">Combine:</p>
+                                            <p class="text-lg font-medium text-slate-800">${item.q}</p>
+                                            <p class="text-xs text-sky-600 mt-4 font-semibold">Tap to reveal</p>
+                                        </div>
+                                        <!-- BACK -->
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-sky-600 border border-sky-600 text-white rounded-xl shadow-md p-6 flex flex-col justify-center items-center text-center">
+                                            <p class="text-sm text-sky-200 uppercase tracking-wide font-semibold mb-2">Answer:</p>
+                                            <p class="text-lg font-bold">${item.a}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="text-center mt-8">
+                        <button onclick="displayGrammarMenu(12)" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Grammar Menu</button>
+                    </div>
+                `;
+                showScreen('content-screen');
+                return;
+            }
+
+            contentScreen.innerHTML = `
+                <header class="text-center mb-8"><h1 class="text-2xl md:text-3xl font-bold text-slate-900">Unit ${unitNumber} Grammar Activity</h1><p class="text-slate-600 mt-2">Choose the correct option for each question.</p></header>
+                <div id="quiz-container" class="space-y-4">
+                    ${activity.map((item, index) => `
+                        <div id="q-container-${index}" class="bg-white p-4 rounded-lg shadow-sm border">
+                            <p class="font-semibold mb-3">${index + 1}. ${item.q}</p>
+                            <div class="flex flex-col sm:flex-row gap-2" data-answer="${item.a}">
+                                ${item.o.map((opt, optIndex) => `<button onclick="selectAnswer(this, ${index})" class="quiz-option w-full text-left p-2 border border-slate-300 rounded-md hover:bg-sky-100 transition">${opt}</button>`).join('')}
+                            </div>
+                            <p id="res-${index}" class="text-sm font-bold mt-2"></p>
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="quiz-footer" class="text-center mt-8">
+                    <button onclick="checkGrammarAnswers(${unitNumber})" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg">Check My Answers</button>
+                    <div class="mt-4"><button onclick="displayGrammarMenu(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Grammar Menu</button></div>
+                </div>`;
+            showScreen('content-screen');
+        }
+        
+        function selectAnswer(btn, qIndex) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function checkGrammarAnswers(unitNumber) {
+            playSound(clickSound, "C5");
+            const activity = grammarData[unitNumber].activity;
+            let score = 0;
+            activity.forEach((item, index) => {
+                const container = document.getElementById(`q-container-${index}`);
+                const options = container.querySelectorAll('.quiz-option');
+                const resultEl = document.getElementById(`res-${index}`);
+                const selectedBtn = container.querySelector('.quiz-option.selected');
+                
+                options.forEach(b => b.disabled = true);
+
+                if (selectedBtn) {
+                    const selectedAnswer = Array.from(options).indexOf(selectedBtn);
+                    if (selectedAnswer === item.a) {
+                        score++;
+                        selectedBtn.classList.add('correct');
+                        resultEl.textContent = 'Correct!';
+                        resultEl.className = 'text-sm font-bold mt-2 result-correct';
+                    } else {
+                        selectedBtn.classList.add('incorrect');
+                        options[item.a].classList.add('correct');
+                        resultEl.textContent = 'Incorrect.';
+                        resultEl.className = 'text-sm font-bold mt-2 result-incorrect';
+                    }
+                } else {
+                    options[item.a].classList.add('correct');
+                    resultEl.textContent = 'The correct answer is highlighted.';
+                    resultEl.className = 'text-sm font-bold mt-2 text-amber-600';
+                }
+            });
+            
+            const footer = document.getElementById('quiz-footer');
+            footer.innerHTML = `
+                <div class="bg-white p-4 rounded-lg shadow-md text-2xl font-bold">Your score: ${score} / ${activity.length}</div>
+                <div class="mt-4"><button onclick="displayGrammarMenu(${unitNumber})" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg transition">&larr; Back to Grammar Menu</button></div>
+            `;
+        }
+        
+        window.flipGrammarCard = function(uniqueId) {
+            playSound(clickSound);
+            document.getElementById(`g-flip-card-${uniqueId}`).classList.toggle('rotate-y-180');
+        };
+
+        function checkVocabAnswer(uniqueId) {
+            const inputEl = document.getElementById(`input-${uniqueId}`);
+            const resultEl = document.getElementById(`result-${uniqueId}`);
+            const userAnswer = inputEl.value.trim().toLowerCase();
+            const correctAnswer = inputEl.dataset.answer;
+            if (!userAnswer) { resultEl.textContent = 'Please enter an answer.'; resultEl.className = 'result-text text-sm font-medium mt-2 h-5 text-amber-600'; return; }
+            if (userAnswer === correctAnswer) {
+                playSound(correctSound, "C5");
+                resultEl.textContent = 'Correct! 🎉';
+                resultEl.className = 'result-text text-sm font-medium mt-2 h-5 result-correct';
+                inputEl.classList.add('input-correct');
+            } else {
+                playSound(incorrectSound, "C3");
+                resultEl.innerHTML = `Not quite. The answer is <strong class="font-bold">${correctAnswer}</strong>.`;
+                resultEl.className = 'result-text text-sm font-medium mt-2 h-5 result-incorrect';
+                inputEl.classList.add('input-incorrect');
+            }
+        }
+    </script>
+</body>
+</html>
