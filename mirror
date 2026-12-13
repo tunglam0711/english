@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MIRROR READING CHALLENGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DESIGN TOKENS & THEMES (Midnight Classroom Studio + High-Contrast Light)
+   ========================================================================== */
+:root {
+  --bg-0: #060a18;
+  --bg-1: #0e152b;
+  --bg-2: #162040;
+  --glass: rgba(16, 24, 48, 0.84);
+  --glass-strong: rgba(12, 18, 38, 0.96);
+  --border: rgba(130, 152, 224, 0.22);
+  --border-hi: rgba(56, 189, 248, 0.6);
+  --text: #f1f5ff;
+  --text-muted: #94a3c8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --gold: #fbbf24;
+  --green: #22c55e;
+  --red: #f43f5e;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --radius: 16px;
+}
+
+body.light-theme {
+  --bg-0: #eef2f9;
+  --bg-1: #ffffff;
+  --bg-2: #f4f7fc;
+  --glass: rgba(255, 255, 255, 0.94);
+  --glass-strong: #ffffff;
+  --border: rgba(15, 23, 42, 0.14);
+  --border-hi: #0284c7;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #0284c7;
+  --accent-2: #4f46e5;
+  --gold: #d97706;
+  --green: #16a34a;
+  --red: #dc2626;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 5%, rgba(129, 140, 248, 0.14), transparent 55%),
+    var(--bg-0);
+  overflow-x: hidden;
+  transition: background 0.25s ease, color 0.2s ease;
+}
+body.light-theme {
+  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(2, 132, 199, 0.08), transparent 60%), var(--bg-0);
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   TOP BAR
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #041024;
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+.brand .mir {
+  display: inline-block;
+  transform: scaleX(-1);
+  color: var(--gold);
+}
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.sync-pill.synced .sync-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.sync-pill.offline .sync-dot { background: var(--text-muted); }
+
+/* ==========================================================================
+   COMMON UI COMPONENTS
+   ========================================================================== */
+.view {
+  display: none;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 18px 60px;
+}
+.view.on { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.row.center { justify-content: center; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+.btn:hover:not([disabled]) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.btn[disabled] { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+.btn.sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 9px; }
+.btn.lg { padding: 15px 30px; font-size: 1.12rem; border-radius: 14px; font-weight: 800; }
+.btn.primary {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
+}
+.btn.gold {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.34);
+}
+.btn.danger {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: var(--red);
+  color: var(--red);
+}
+.btn.icon-btn { padding: 6px 9px; font-size: 0.88rem; }
+
+.input, textarea.input {
+  width: 100%;
+  background: var(--bg-1);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: var(--text);
+}
+textarea.input { min-height: 170px; resize: vertical; line-height: 1.55; }
+.hint { font-size: 0.84rem; color: var(--text-muted); margin: 0; }
+.label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: var(--bg-1);
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  transition: all 0.14s ease;
+}
+.pill:hover { border-color: var(--accent); color: var(--text); }
+.pill.on {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pill.gold.on {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Toggle Switch */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  user-select: none;
+}
+.switch input { display: none; }
+.switch-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  position: relative;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.switch input:checked + .switch-track {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: var(--accent);
+}
+.switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+  background: var(--accent);
+}
+
+/* ==========================================================================
+   1. SETUP & CLOUD LIBRARY (2-COLUMN LAYOUT)
+   ========================================================================== */
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .setup-grid { grid-template-columns: 1fr; }
+}
+
+.pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.pack-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: var(--bg-1);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pack-card:hover { border-color: var(--accent); }
+.pack-card.sel {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.09);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pack-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: none;
+}
+.pack-info { flex: 1; min-width: 0; }
+.pack-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 3px; }
+.pack-preview {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pack-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent);
+  margin-left: 6px;
+}
+
+.setup-section {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.setup-section:last-of-type { border-bottom: 0; margin-bottom: 12px; padding-bottom: 4px; }
+
+.team-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.team-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1.5px solid var(--border);
+}
+.team-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+.team-chip input {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 0;
+  outline: none;
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mode-opt {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-1);
+  border: 1.5px solid var(--border);
+  transition: all 0.15s ease;
+}
+.mode-opt:hover { border-color: var(--accent); }
+.mode-opt.on {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.1);
+}
+.mode-opt b { display: block; font-size: 0.94rem; margin-bottom: 3px; }
+.mode-opt span { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; display: block; }
+
+/* ==========================================================================
+   2. LIVE GAME SCREEN
+   ========================================================================== */
+.mini-lb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.mini-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 2px solid var(--border);
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mini-team.active-turn {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.mini-score {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+.mini-team.bump .mini-score {
+  animation: scoreBump 0.45s ease;
+}
+@keyframes scoreBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45); background: var(--gold); color: #1c1000; }
+  100% { transform: scale(1); }
+}
+
+.turn-banner {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  background: var(--bg-2);
+  border: 2px solid var(--border);
+}
+
+.stage-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.timer-ring {
+  position: relative;
+  width: 144px;
+  height: 144px;
+}
+.timer-ring svg { width: 144px; height: 144px; transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 11; }
+.timer-ring .track { stroke: rgba(148, 163, 200, 0.18); }
+#arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 377;
+  stroke-dashoffset: 0;
+  transition: stroke 0.2s ease;
+}
+.timer-ring.warn #arc { stroke: var(--gold); }
+.timer-ring.danger #arc { stroke: var(--red); }
+#digits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.7rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+.timer-ring.warn #digits { color: var(--gold); }
+.timer-ring.danger #digits { color: var(--red); animation: pulse 0.55s infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.mirror-card {
+  flex: 1 1 560px;
+  min-height: 250px;
+  background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  border: 2.5px solid var(--border-hi);
+  border-radius: 24px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: var(--shadow);
+  transition: border-color 0.25s ease;
+}
+body.light-theme .mirror-card { background: #ffffff; }
+.mirror-card.opened { border-color: var(--gold); }
+
+#stageText {
+  font-weight: 900;
+  line-height: 1.28;
+  text-align: center;
+  word-break: break-word;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+#stageText.mir { transform: scaleX(-1); }
+
+#stageNote {
+  display: none;
+  margin-top: 16px;
+  padding: 7px 16px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+#stageNote.show { display: inline-block; animation: fadeIn 0.25s ease; }
+
+.peek-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: none;
+}
+.peek-btn.show { display: inline-flex; }
+
+.timeup-tag {
+  display: none;
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+.timeup-tag.show { display: inline-block; animation: pop 0.3s ease; }
+
+/* Result & Secret Double Points Banner */
+.result-banner {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 14px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-align: center;
+}
+.result-banner.ok { color: var(--green); animation: pop 0.35s ease; }
+.result-banner.no { color: var(--red); animation: pop 0.35s ease; }
+.result-banner.double {
+  padding: 12px 26px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #f59e0b, #fde047, #f59e0b);
+  background-size: 200% auto;
+  color: #1c1000;
+  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
+  animation: pop 0.4s ease, shimmer 1.6s linear infinite;
+}
+@keyframes pop { 0% { transform: scale(0.72); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shimmer { to { background-position: 200% center; } }
+
+/* Controls Dock */
+.dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.btn-open {
+  padding: 18px 46px;
+  font-size: 1.32rem;
+  font-weight: 900;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1000;
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.42);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.btn-open:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 36px rgba(245, 158, 11, 0.55); }
+
+.btn-correct {
+  padding: 16px 36px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #03200e;
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+}
+.btn-wrong {
+  padding: 16px 36px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.35);
+}
+.race-btn {
+  padding: 14px 22px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  border-radius: 13px;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease;
+}
+.race-btn:hover { transform: translateY(-2px) scale(1.03); }
+
+/* ==========================================================================
+   3. LEADERBOARD & PODIUM
+   ========================================================================== */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  margin: 24px 0 28px;
+}
+.pod-col {
+  width: 150px;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 10px;
+  text-align: center;
+  font-weight: 900;
+  color: #0f172a;
+  animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+.pod-1 { height: 190px; background: linear-gradient(180deg, #fde047, #f59e0b); }
+.pod-2 { height: 150px; background: linear-gradient(180deg, #e2e8f0, #94a3b8); }
+.pod-3 { height: 120px; background: linear-gradient(180deg, #fdba74, #c2410c); color: #fff; }
+@keyframes rise { from { height: 0; opacity: 0; } }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.95rem;
+}
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+
+/* ==========================================================================
+   MODALS, TOAST, CONFETTI
+   ========================================================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 18, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+}
+.overlay.on { display: flex; }
+.modal {
+  background: var(--bg-1);
+  border: 1.5px solid var(--border-hi);
+  border-radius: 18px;
+  padding: 22px;
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #1c1000;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 800;
+  z-index: 95;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.conf {
+  position: fixed;
+  top: -18px;
+  width: 10px;
+  height: 16px;
+  z-index: 90;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP BAR ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">M</div>
+    <span>MIRROR <span class="mir">READING</span> CHALLENGE</span>
+  </div>
+
+  <!-- Game-only center controls -->
+  <div class="topbar-center" id="gameTopControls" style="display:none">
+    <button class="btn sm" onclick="backToSetup()">← Setup</button>
+    <span class="sync-pill" id="topProg">1 / 10</span>
+    <span class="sync-pill" id="topMode">Take Turns</span>
+    <button class="btn sm gold" onclick="openLeaderboard(false)">🏆 Leaderboard</button>
+  </div>
+
+  <div class="topbar-right">
+    <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">Connecting…</span></div>
+    <button class="btn sm icon-btn" id="btnSound" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+    <button class="btn sm icon-btn" id="btnTheme" onclick="toggleTheme()" title="Light / Projector Theme">☀️</button>
+    <button class="btn sm icon-btn" onclick="toggleFS()" title="Fullscreen (F)">⛶</button>
+  </div>
+</header>
+
+<!-- ==================== 1. SETUP & CLOUD LIBRARY VIEW ==================== -->
+<main class="view on" id="viewSetup">
+  <div class="setup-grid">
+    <!-- LEFT: FIREBASE CLOUD LIBRARY -->
+    <section class="card">
+      <div class="row between" style="margin-bottom:12px">
+        <div>
+          <h2 style="font-size:1.2rem">☁️ Cloud Library</h2>
+          <p class="hint">Select one or more word/sentence packs</p>
+        </div>
+        <button class="btn primary sm" onclick="openPackModal()">＋ Add Pack</button>
+      </div>
+
+      <div class="row" style="margin-bottom:12px">
+        <input type="text" id="packSearch" class="input" placeholder="Search packs or words…" oninput="renderPacks()">
+      </div>
+
+      <div id="packList" class="pack-list"></div>
+
+      <div class="row between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <span class="hint" id="selectedSummary">0 packs selected · 0 items</span>
+        <button class="btn sm" onclick="clearPackSelection()">Clear</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: SIMPLE GAME SETUP -->
+    <section class="card">
+      <h2 style="font-size:1.2rem;margin-bottom:14px">⚙ Game Setup</h2>
+
+      <!-- 1. Number of Teams -->
+      <div class="setup-section">
+        <span class="label">1. Number of Teams</span>
+        <div class="pill-group" id="teamCountPills"></div>
+        <div class="team-chips" id="teamChips"></div>
+      </div>
+
+      <!-- 2. Game Mode -->
+      <div class="setup-section">
+        <span class="label">2. Game Mode</span>
+        <div class="mode-cards">
+          <button class="mode-opt on" id="modeTurns" onclick="setMode('turns')">
+            <b>🔁 Take Turns</b>
+            <span>Teams read one by one on their turn.</span>
+          </button>
+          <button class="mode-opt" id="modeRace" onclick="setMode('race')">
+            <b>⚡ Race Mode</b>
+            <span>All teams race — award the point to the winner.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Timer -->
+      <div class="setup-section">
+        <div class="row between" style="margin-bottom:8px">
+          <span class="label" style="margin:0">3. Timer</span>
+          <label class="switch">
+            <input type="checkbox" id="timerToggle" checked onchange="setTimerOn(this.checked)">
+            <span class="switch-track"></span>
+            <span id="timerLabel" style="font-size:.85rem">ON</span>
+          </label>
+        </div>
+        <div id="timerOpts" class="row">
+          <div class="pill-group" id="timerPills"></div>
+          <input type="number" id="timerCustom" class="input" min="3" max="120" value="15" style="width:74px;padding:6px 8px" onchange="setTimerSec(this.value)">
+          <span class="hint">sec</span>
+        </div>
+      </div>
+
+      <!-- 4. Secret Double Points -->
+      <div class="setup-section">
+        <span class="label">4. Secret Double Points (×2)</span>
+        <div class="row" style="margin-bottom:6px">
+          <div class="pill-group" id="doublePills"></div>
+          <input type="number" id="doubleCustom" class="input" min="0" max="50" value="2" style="width:70px;padding:6px 8px" onchange="setDoubleCount(this.value)">
+        </div>
+        <p class="hint">Hidden before answering — reveals ×2 only when a team answers correctly!</p>
+      </div>
+
+      <!-- 5. Shuffle & Start -->
+      <div class="row between" style="margin-bottom:14px">
+        <label class="row" style="cursor:pointer;font-weight:700;font-size:.9rem">
+          <input type="checkbox" id="shuffleCheck" checked style="width:18px;height:18px;accent-color:var(--accent)">
+          <span>Shuffle question order</span>
+        </label>
+      </div>
+
+      <button class="btn gold lg" id="btnStartGame" style="width:100%" onclick="startGame()">▶ START GAME (0 items)</button>
+    </section>
+  </div>
+</main>
+
+<!-- ==================== 2. LIVE GAME VIEW ==================== -->
+<main class="view" id="viewGame">
+  <!-- Live Mini-Leaderboard Strip -->
+  <div class="mini-lb" id="miniLb"></div>
+
+  <!-- Turn / Race Banner -->
+  <div class="turn-banner">
+    <div class="turn-pill" id="turnPill">Team 1's Turn</div>
+  </div>
+
+  <!-- Mirror Reading Stage -->
+  <div class="stage-wrap">
+    <div class="timer-box" id="timerBox">
+      <div class="timer-ring" id="timerRing">
+        <svg viewBox="0 0 144 144">
+          <circle class="track" cx="72" cy="72" r="60"/>
+          <circle id="arc" cx="72" cy="72" r="60"/>
+        </svg>
+        <div id="digits">15</div>
+      </div>
+      <button class="btn sm" id="btnPause" onclick="togglePause()">⏸ Pause</button>
+    </div>
+
+    <div class="mirror-card" id="mirrorCard">
+      <span class="timeup-tag" id="timeupTag">⏰ TIME'S UP!</span>
+      <button class="btn sm peek-btn" id="btnPeek" onclick="togglePeek()">🪞 Mirror</button>
+      <div id="stageText" class="mir"></div>
+      <div id="stageNote"></div>
+    </div>
+  </div>
+
+  <!-- Result / Secret Double Points Banner -->
+  <div class="result-banner" id="resultBanner"></div>
+
+  <!-- Controls Dock -->
+  <div class="dock">
+    <!-- Phase 1: Open Answer First -->
+    <button class="btn-open" id="btnOpen" onclick="openAnswer()">👁 OPEN ANSWER <span style="font-size:.82rem;opacity:.75;margin-left:6px">[Space]</span></button>
+
+    <!-- Phase 2: Decision Controls (Take Turns OR Race Mode) -->
+    <div id="decideControls" style="display:none;text-align:center"></div>
+
+    <!-- Phase 3: Next Question -->
+    <button class="btn primary lg" id="btnNext" style="display:none" onclick="nextQuestion()">NEXT QUESTION →</button>
+
+    <p class="hint" id="stageHint"></p>
+  </div>
+</main>
+
+<!-- ==================== 3. LEADERBOARD / PODIUM VIEW ==================== -->
+<main class="view" id="viewLb">
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 id="lbHeading" style="font-size:1.5rem">🏆 Leaderboard</h2>
+      <div class="row">
+        <button class="btn sm" id="btnResume" onclick="resumeGame()">← Resume Game</button>
+        <button class="btn sm primary" onclick="playAgain()">🔄 Play Again</button>
+        <button class="btn sm" onclick="backToSetup()">⚙ Back to Setup</button>
+      </div>
+    </div>
+
+    <div id="podiumArea"></div>
+
+    <div style="overflow-x:auto">
+      <table id="lbTable"></table>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== ADD / EDIT PACK MODAL ==================== -->
+<div class="overlay" id="packModal">
+  <div class="modal">
+    <div class="row between" style="margin-bottom:12px">
+      <h3 id="packModalTitle">＋ Add Cloud Pack</h3>
+      <button class="btn sm" onclick="closeModal('packModal')">✕</button>
+    </div>
+    <span class="label">Pack Name</span>
+    <input type="text" id="packNameInput" class="input" placeholder="e.g. Unit 3 Vocabulary or Past Simple Sentences" style="margin-bottom:12px">
+
+    <div class="row between" style="margin-bottom:6px">
+      <span class="label" style="margin:0">Words or Sentences (one per line)</span>
+      <span class="hint" id="lineCount">0 items</span>
+    </div>
+    <textarea id="packItemsInput" class="input" placeholder="Paste words or sentences — one per line.&#10;Optional note/translation after | (e.g., elephant | con voi)" oninput="updateLineCount()"></textarea>
+
+    <div class="row between" style="margin-top:14px">
+      <button class="btn" onclick="closeModal('packModal')">Cancel</button>
+      <button class="btn primary" onclick="savePack()">💾 Save Pack</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PREVIEW PACK MODAL ==================== -->
+<div class="overlay" id="previewModal">
+  <div class="modal">
+    <div class="row between" style="margin-bottom:12px">
+      <h3 id="previewTitle">Pack Preview</h3>
+      <button class="btn sm" onclick="closeModal('previewModal')">✕</button>
+    </div>
+    <div id="previewBody" style="max-height:55vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- ==================== CONFIRM DELETE MODAL ==================== -->
+<div class="overlay" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <h3 style="margin-bottom:8px">Delete Pack?</h3>
+    <p class="hint" id="confirmMsg" style="margin-bottom:16px"></p>
+    <div class="row between">
+      <button class="btn" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn danger" id="confirmYesBtn">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ==========================================================================
+   STATE & TEAM COLOURS
+   ========================================================================== */
+const TEAM_COLORS = [
+  { name: "Coral Red",      hex: "#f43f5e" },
+  { name: "Sky Blue",       hex: "#0ea5e9" },
+  { name: "Emerald Green",  hex: "#10b981" },
+  { name: "Amber Gold",     hex: "#f59e0b" },
+  { name: "Violet Purple",  hex: "#8b5cf6" },
+  { name: "Cyan Teal",      hex: "#06b6d4" }
+];
+
+const SAMPLE_PACK = {
+  title: "Fun Mixed Sample Pack",
+  items: [
+    { text: "elephant", note: "con voi" },
+    { text: "adventure", note: "cuộc phiêu lưu" },
+    { text: "My brother loves playing football after school.", note: "" },
+    { text: "breakfast", note: "bữa sáng" },
+    { text: "The library is next to the big park.", note: "" },
+    { text: "butterfly", note: "con bướm" },
+    { text: "She is very good at drawing and painting.", note: "giỏi về" },
+    { text: "umbrella", note: "cái ô / dù" },
+    { text: "We stayed at the beach for three days.", note: "" },
+    { text: "chocolate", note: "sô-cô-la" }
+  ]
+};
+
+const appId = typeof __app_id !== "undefined" ? __app_id : "mirror-reading-studio";
+let db = null, auth = null, user = null, cloudConnected = false;
+
+let packs = [];
+let selectedPackIds = new Set();
+let editingPackId = null;
+
+const cfg = {
+  teamCount: 2,
+  teamNames: ["Team 1", "Team 2", "Team 3", "Team 4", "Team 5", "Team 6"],
+  mode: "turns", // "turns" | "race"
+  timerOn: true,
+  timerSec: 15,
+  doubleCount: 2,
+  sound: true,
+  light: false
+};
+
+let G = null; // Active game state
+let timerIv = null;
+let AC = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let toastT;
+const toast = msg => {
+  const el = $("toast"); el.textContent = msg; el.style.display = "block";
+  clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", 3000);
+};
+
+/* ==========================================================================
+   WEB AUDIO SYNTHESIZED SOUND EFFECTS
+   ========================================================================== */
+function tone(f, dur = 0.12, type = "sine", vol = 0.14, delay = 0) {
+  if (!cfg.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + delay;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const seq = (fs, dur, type, vol, gap) => fs.forEach((f, i) => tone(f, dur, type, vol, i * gap));
+const sfx = {
+  click:  () => tone(640, 0.05, "sine", 0.08),
+  open:   () => seq([523, 784], 0.14, "sine", 0.14, 0.08),
+  tick:   () => tone(940, 0.06, "square", 0.08),
+  timeup: () => seq([260, 200, 140], 0.25, "sawtooth", 0.12, 0.16),
+  ok:     () => seq([523, 659, 784, 1046], 0.14, "triangle", 0.15, 0.07),
+  fail:   () => seq([280, 200], 0.22, "sawtooth", 0.09, 0.15),
+  dbl:    () => seq([523, 659, 784, 1046, 1318, 1568], 0.18, "triangle", 0.18, 0.075),
+  win:    () => seq([523, 659, 784, 1046, 784, 1046, 1318], 0.17, "triangle", 0.15, 0.1)
+};
+
+/* ==========================================================================
+   FIREBASE CLOUD LIBRARY (mirror_packs)
+   ========================================================================== */
+function setSyncBadge(state, label) {
+  $("syncPill").className = "sync-pill " + state;
+  $("syncText").textContent = label;
+}
+
+async function initFirebase() {
+  try {
+    const firebaseConfig = {
+  apiKey: "AIzaSyDGeKbCGtt8ZnpWJ9htMxUtiz85R_vCI7U",
+  authDomain: "mirror-98d33.firebaseapp.com",
+  projectId: "mirror-98d33",
+  storageBucket: "mirror-98d33.firebasestorage.app",
+  messagingSenderId: "16591995039",
+  appId: "1:16591995039:web:c1348af214c139e7da62aa",
+  measurementId: "G-N59C48XQEG"
+};
+    if (!fbCfg || !fbCfg.apiKey) {
+      setSyncBadge("offline", "💾 Offline Local");
+      renderPacks();
+      return;
+    }
+    const app = initializeApp(fbCfg);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    const token = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
+    if (token) await signInWithCustomToken(auth, token);
+    else await signInAnonymously(auth);
+
+    user = auth.currentUser;
+    if (!user) { setSyncBadge("offline", "💾 Offline Local"); renderPacks(); return; }
+
+    cloudConnected = true;
+    setSyncBadge("synced", "☁ Cloud Synced");
+
+    const colRef = collection(db, "artifacts", appId, "public", "data", "mirror_packs");
+    onSnapshot(colRef, snap => {
+      packs = [];
+      snap.forEach(d => {
+        const data = d.data();
+        packs.push({
+          id: d.id,
+          title: data.title || "Untitled Pack",
+          items: Array.isArray(data.items) ? data.items : [],
+          updatedAt: data.updatedAt || 0
+        });
+      });
+      packs.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      // Keep only valid selected IDs
+      selectedPackIds = new Set([...selectedPackIds].filter(id => packs.some(p => p.id === id)));
+      renderPacks();
+      updateStartBtn();
+    }, err => {
+      console.error("Firestore error:", err);
+      setSyncBadge("offline", "💾 Offline Local");
+    });
+  } catch (e) {
+    console.error("Firebase init failed:", e);
+    setSyncBadge("offline", "💾 Offline Local");
+    renderPacks();
+  }
+}
+
+/* ==========================================================================
+   CLOUD LIBRARY UI & PACK CRUD
+   ========================================================================== */
+function renderPacks() {
+  const q = ($("packSearch").value || "").trim().toLowerCase();
+  const list = packs.filter(p =>
+    !q || p.title.toLowerCase().includes(q) || p.items.some(it => it.text.toLowerCase().includes(q))
+  );
+
+  if (!packs.length) {
+    $("packList").innerHTML = `
+      <div style="text-align:center;padding:34px 14px;border:1.5px dashed var(--border);border-radius:14px">
+        <div style="font-size:2rem;margin-bottom:6px">☁️</div>
+        <h4 style="margin-bottom:6px">Your Cloud Library is empty</h4>
+        <p class="hint" style="margin-bottom:16px">Add your first word or sentence pack, or load a sample pack to test right away.</p>
+        <div class="row center">
+          <button class="btn primary sm" onclick="openPackModal()">＋ Create First Pack</button>
+          <button class="btn gold sm" onclick="loadSamplePack()">✨ Load Sample Pack</button>
+        </div>
+      </div>`;
+    updateStartBtn();
+    return;
+  }
+
+  if (!list.length) {
+    $("packList").innerHTML = `<p class="hint" style="text-align:center;padding:24px">No packs match "${esc(q)}".</p>`;
+    return;
+  }
+
+  $("packList").innerHTML = list.map(p => {
+    const sel = selectedPackIds.has(p.id);
+    const preview = p.items.slice(0, 2).map(x => x.text).join(" · ");
+    return `
+      <div class="pack-card ${sel ? "sel" : ""}" onclick="togglePack('${p.id}')">
+        <input type="checkbox" class="pack-check" ${sel ? "checked" : ""} onclick="event.stopPropagation();togglePack('${p.id}')">
+        <div class="pack-info">
+          <div class="pack-title">${esc(p.title)}<span class="pack-badge">${p.items.length} items</span></div>
+          <div class="pack-preview">${esc(preview || "Empty pack")}</div>
+        </div>
+        <div class="row" style="gap:4px;flex:none" onclick="event.stopPropagation()">
+          <button class="btn sm icon-btn" title="Preview" onclick="previewPack('${p.id}')">👁</button>
+          <button class="btn sm icon-btn" title="Edit" onclick="openPackModal('${p.id}')">✏️</button>
+          <button class="btn sm icon-btn danger" title="Delete" onclick="confirmDeletePack('${p.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join("");
+  updateStartBtn();
+}
+
+function togglePack(id) {
+  if (selectedPackIds.has(id)) selectedPackIds.delete(id);
+  else selectedPackIds.add(id);
+  renderPacks();
+}
+function clearPackSelection() { selectedPackIds.clear(); renderPacks(); }
+
+function getSelectedItems() {
+  const seen = new Set(), out = [];
+  packs.filter(p => selectedPackIds.has(p.id)).forEach(p => {
+    p.items.forEach(it => {
+      const k = it.text.trim().toLowerCase();
+      if (k && !seen.has(k)) { seen.add(k); out.push(it); }
+    });
+  });
+  return out;
+}
+
+function updateStartBtn() {
+  const items = getSelectedItems();
+  $("selectedSummary").textContent = `${selectedPackIds.size} pack(s) selected · ${items.length} items`;
+  $("btnStartGame").textContent = `▶ START GAME (${items.length} items)`;
+  $("btnStartGame").disabled = items.length === 0;
+}
+
+function openPackModal(id = null) {
+  editingPackId = id;
+  if (id) {
+    const p = packs.find(x => x.id === id);
+    if (!p) return;
+    $("packModalTitle").textContent = "✏️ Edit Cloud Pack";
+    $("packNameInput").value = p.title;
+    $("packItemsInput").value = p.items.map(it => it.note ? `${it.text} | ${it.note}` : it.text).join("\n");
+  } else {
+    $("packModalTitle").textContent = "＋ Add Cloud Pack";
+    $("packNameInput").value = "";
+    $("packItemsInput").value = "";
+  }
+  updateLineCount();
+  $("packModal").classList.add("on");
+  setTimeout(() => $("packNameInput").focus(), 40);
+}
+
+function parseLines(raw) {
+  return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const [text, ...rest] = l.split("|");
+    return { text: (text || "").trim(), note: rest.join("|").trim() };
+  }).filter(x => x.text);
+}
+
+function updateLineCount() {
+  const n = parseLines($("packItemsInput").value).length;
+  $("lineCount").textContent = `${n} item${n === 1 ? "" : "s"}`;
+}
+
+async function savePack() {
+  const title = $("packNameInput").value.trim() || "Untitled Pack";
+  const items = parseLines($("packItemsInput").value);
+  if (!items.length) return toast("Add at least one word or sentence.");
+
+  const payload = { title, items, updatedAt: Date.now() };
+  if (cloudConnected && db && user) {
+    try {
+      if (editingPackId) {
+        await updateDoc(doc(db, "artifacts", appId, "public", "data", "mirror_packs", editingPackId), payload);
+        toast("Pack updated in Cloud ☁️");
+      } else {
+        const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "mirror_packs"), payload);
+        selectedPackIds.add(ref.id);
+        toast("Pack saved to Cloud ☁️");
+      }
+    } catch (e) {
+      toast("Cloud save failed.");
+    }
+  } else {
+    if (editingPackId) {
+      const p = packs.find(x => x.id === editingPackId);
+      if (p) Object.assign(p, payload);
+    } else {
+      const id = "local_" + Date.now();
+      packs.unshift({ id, ...payload });
+      selectedPackIds.add(id);
+    }
+    renderPacks();
+    toast("Pack saved locally ✔");
+  }
+  closeModal("packModal");
+}
+
+async function loadSamplePack() {
+  const payload = { ...SAMPLE_PACK, updatedAt: Date.now() };
+  if (cloudConnected && db && user) {
+    try {
+      const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "mirror_packs"), payload);
+      selectedPackIds.add(ref.id);
+      toast("Sample Pack loaded to Cloud ✨");
+    } catch (e) { toast("Could not save sample pack."); }
+  } else {
+    const id = "sample_" + Date.now();
+    packs.unshift({ id, ...payload });
+    selectedPackIds.add(id);
+    renderPacks();
+    toast("Sample Pack loaded ✨");
+  }
+}
+
+function previewPack(id) {
+  const p = packs.find(x => x.id === id); if (!p) return;
+  $("previewTitle").textContent = `${p.title} (${p.items.length} items)`;
+  $("previewBody").innerHTML = p.items.map((it, i) => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <b>${i + 1}.</b> ${esc(it.text)}
+      ${it.note ? `<span class="hint" style="margin-left:8px">— ${esc(it.note)}</span>` : ""}
+    </div>`).join("");
+  $("previewModal").classList.add("on");
+}
+
+function confirmDeletePack(id) {
+  const p = packs.find(x => x.id === id); if (!p) return;
+  $("confirmMsg").textContent = `Permanently delete "${p.title}" (${p.items.length} items)?`;
+  $("confirmYesBtn").onclick = async () => {
+    closeModal("confirmModal");
+    selectedPackIds.delete(id);
+    if (cloudConnected && db && user) {
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "mirror_packs", id));
+        toast("Pack deleted ✔");
+      } catch (e) { toast("Delete failed."); }
+    } else {
+      packs = packs.filter(x => x.id !== id);
+      renderPacks();
+      toast("Pack deleted ✔");
+    }
+  };
+  $("confirmModal").classList.add("on");
+}
+
+function closeModal(id) { $(id).classList.remove("on"); }
+
+/* ==========================================================================
+   SIMPLE GAME SETUP CONTROLS
+   ========================================================================== */
+function renderSetupControls() {
+  // Team count pills (1-6)
+  $("teamCountPills").innerHTML = [1, 2, 3, 4, 5, 6].map(n =>
+    `<button class="pill ${cfg.teamCount === n ? "on" : ""}" onclick="setTeamCount(${n})">${n}</button>`
+  ).join("");
+
+  // Editable team chips
+  $("teamChips").innerHTML = Array.from({ length: cfg.teamCount }, (_, i) => `
+    <div class="team-chip" style="border-color:${TEAM_COLORS[i].hex}66">
+      <span class="team-dot" style="background:${TEAM_COLORS[i].hex}"></span>
+      <input type="text" maxlength="18" value="${esc(cfg.teamNames[i])}" oninput="renameTeam(${i}, this.value)">
+    </div>`).join("");
+
+  // Timer pills
+  $("timerPills").innerHTML = [5, 10, 15, 20, 30].map(s =>
+    `<button class="pill ${cfg.timerSec === s ? "on" : ""}" onclick="setTimerSec(${s})">${s}s</button>`
+  ).join("");
+  $("timerCustom").value = cfg.timerSec;
+  $("timerOpts").style.display = cfg.timerOn ? "flex" : "none";
+  $("timerLabel").textContent = cfg.timerOn ? "ON" : "OFF";
+
+  // Double points pills
+  $("doublePills").innerHTML = [0, 1, 2, 3, 4, 5].map(n =>
+    `<button class="pill gold ${cfg.doubleCount === n ? "on" : ""}" onclick="setDoubleCount(${n})">${n}</button>`
+  ).join("");
+  $("doubleCustom").value = cfg.doubleCount;
+}
+
+function setTeamCount(n) { cfg.teamCount = n; renderSetupControls(); }
+function renameTeam(i, val) { cfg.teamNames[i] = val.trim() || `Team ${i + 1}`; }
+function setMode(m) {
+  cfg.mode = m;
+  $("modeTurns").classList.toggle("on", m === "turns");
+  $("modeRace").classList.toggle("on", m === "race");
+}
+function setTimerOn(on) { cfg.timerOn = on; renderSetupControls(); }
+function setTimerSec(v) { cfg.timerSec = Math.max(3, Math.min(120, +v || 15)); renderSetupControls(); }
+function setDoubleCount(v) { cfg.doubleCount = Math.max(0, Math.min(50, +v || 0)); renderSetupControls(); }
+
+/* ==========================================================================
+   GAMEPLAY ENGINE — "OPEN ANSWER FIRST, THEN DECIDE"
+   ========================================================================== */
+const ARC_LEN = 377;
+
+function showView(id) {
+  ["viewSetup", "viewGame", "viewLb"].forEach(v => $(v).classList.toggle("on", v === id));
+  $("gameTopControls").style.display = id === "viewGame" ? "flex" : "none";
+  scrollTo(0, 0);
+}
+
+function startGame() {
+  const raw = getSelectedItems();
+  if (!raw.length) return toast("Select at least one pack first.");
+
+  const deck = $("shuffleCheck").checked ? shuffle(raw) : raw.slice();
+  const dblCount = Math.min(cfg.doubleCount, deck.length);
+  const allIdx = shuffle([...Array(deck.length).keys()]);
+  const secretDoubleIndices = new Set(allIdx.slice(0, dblCount));
+
+  const teams = Array.from({ length: cfg.teamCount }, (_, i) => ({
+    id: i,
+    name: cfg.teamNames[i] || `Team ${i + 1}`,
+    color: TEAM_COLORS[i].hex,
+    score: 0,
+    correct: 0,
+    doublesWon: 0
+  }));
+
+  G = {
+    deck,
+    secretDoubleIndices,
+    teams,
+    mode: cfg.mode,
+    timerOn: cfg.timerOn,
+    timerSec: cfg.timerSec,
+    idx: 0,
+    phase: "mirror", // "mirror" | "opened" | "result"
+    paused: false,
+    rem: cfg.timerSec,
+    lastTickSec: 99,
+    peeking: false,
+    finished: false
+  };
+
+  $("topMode").textContent = G.mode === "turns" ? "🔁 Take Turns" : "⚡ Race Mode";
+  showView("viewGame");
+  loadQuestion();
+}
+
+function activeTeam() { return G.teams[G.idx % G.teams.length]; }
+
+function renderMiniLb(bumpedTeamId = -1) {
+  const curId = G.mode === "turns" ? activeTeam().id : -1;
+  $("miniLb").innerHTML = G.teams.map(t => `
+    <div class="mini-team ${t.id === curId ? "active-turn" : ""} ${t.id === bumpedTeamId ? "bump" : ""}"
+         style="border-color:${t.id === curId ? t.color : "var(--border)"}">
+      <span class="team-dot" style="background:${t.color}"></span>
+      <span>${esc(t.name)}</span>
+      <span class="mini-score">${t.score}</span>
+    </div>`).join("");
+}
+
+function fitFontSize(text) {
+  const len = text.length;
+  if (len <= 14) return "clamp(2.6rem, 7vw, 5.2rem)";
+  if (len <= 32) return "clamp(2.0rem, 5.2vw, 3.8rem)";
+  if (len <= 65) return "clamp(1.6rem, 4vw, 2.9rem)";
+  return "clamp(1.35rem, 3.2vw, 2.3rem)";
+}
+
+// PHASE 1: MIRROR READING (No double points hint!)
+function loadQuestion() {
+  clearInterval(timerIv); timerIv = null;
+  const item = G.deck[G.idx];
+  G.phase = "mirror";
+  G.paused = false;
+  G.peeking = false;
+  G.rem = G.timerSec;
+  G.lastTickSec = 99;
+
+  $("topProg").textContent = `${G.idx + 1} / ${G.deck.length}`;
+  renderMiniLb();
+
+  // Banner
+  const tp = $("turnPill");
+  if (G.mode === "turns") {
+    const t = activeTeam();
+    tp.innerHTML = `<span class="team-dot" style="background:${t.color};width:14px;height:14px"></span> ${esc(t.name)}'s Turn`;
+    tp.style.borderColor = t.color;
+  } else {
+    tp.innerHTML = `⚡ RACE! First Team to Read Wins`;
+    tp.style.borderColor = "var(--gold)";
+  }
+
+  // Mirror Card
+  const st = $("stageText");
+  st.textContent = item.text;
+  st.style.fontSize = fitFontSize(item.text);
+  st.className = "mir";
+  $("mirrorCard").classList.remove("opened");
+  $("stageNote").classList.remove("show");
+  $("stageNote").textContent = "";
+  $("btnPeek").classList.remove("show");
+  $("timeupTag").classList.remove("show");
+
+  // Banners & Controls
+  $("resultBanner").className = "result-banner";
+  $("resultBanner").textContent = "";
+  $("btnOpen").style.display = "inline-flex";
+  $("decideControls").style.display = "none";
+  $("btnNext").style.display = "none";
+  $("stageHint").textContent = "Step 1: Listen to the reading, then press OPEN ANSWER [Space].";
+
+  // Timer
+  $("timerBox").style.display = G.timerOn ? "flex" : "none";
+  if (G.timerOn) {
+    $("btnPause").textContent = "⏸ Pause";
+    $("btnPause").disabled = false;
+    updateTimerUI();
+    let lastNow = performance.now();
+    timerIv = setInterval(() => {
+      if (G.paused || G.phase !== "mirror") { lastNow = performance.now(); return; }
+      const now = performance.now();
+      G.rem = Math.max(0, G.rem - (now - lastNow) / 1000);
+      lastNow = now;
+      updateTimerUI();
+      const sec = Math.ceil(G.rem);
+      if (G.rem <= 5 && sec !== G.lastTickSec && sec > 0) {
+        G.lastTickSec = sec;
+        sfx.tick();
+      }
+      if (G.rem <= 0) {
+        clearInterval(timerIv); timerIv = null;
+        $("timeupTag").classList.add("show");
+        $("btnPause").disabled = true;
+        sfx.timeup();
+      }
+    }, 80);
+  }
+}
+
+function updateTimerUI() {
+  const sec = Math.ceil(G.rem);
+  $("digits").textContent = sec;
+  $("arc").style.strokeDashoffset = ARC_LEN * (1 - G.rem / G.timerSec);
+  const ring = $("timerRing");
+  ring.classList.toggle("warn", G.rem <= G.timerSec * 0.5 && G.rem > 5);
+  ring.classList.toggle("danger", G.rem <= 5);
+}
+
+function togglePause() {
+  if (!G || G.phase !== "mirror") return;
+  G.paused = !G.paused;
+  $("btnPause").textContent = G.paused ? "▶ Resume" : "⏸ Pause";
+}
+
+// PHASE 2: ANSWER OPENED -> DECIDE CORRECT OR NO
+function openAnswer() {
+  if (!G || G.phase !== "mirror") return;
+  clearInterval(timerIv); timerIv = null;
+  G.phase = "opened";
+  sfx.open();
+
+  const item = G.deck[G.idx];
+  $("stageText").classList.remove("mir");
+  $("mirrorCard").classList.add("opened");
+  $("btnPeek").classList.add("show");
+  $("btnPeek").textContent = "🪞 Mirror";
+  if (G.timerOn) $("btnPause").disabled = true;
+
+  if (item.note) {
+    $("stageNote").textContent = item.note;
+    $("stageNote").classList.add("show");
+  }
+
+  $("btnOpen").style.display = "none";
+  const dec = $("decideControls");
+  dec.style.display = "block";
+
+  if (G.mode === "turns") {
+    dec.innerHTML = `
+      <div class="row center" style="gap:14px">
+        <button class="btn-correct" onclick="awardTeam(${activeTeam().id})">✔ CORRECT <span style="font-size:.8rem;opacity:.75">[1]</span></button>
+        <button class="btn-wrong" onclick="markIncorrect()">✘ INCORRECT <span style="font-size:.8rem;opacity:.75">[2]</span></button>
+      </div>`;
+    $("stageHint").textContent = "Step 2: Press CORRECT [1] or INCORRECT [2].";
+  } else {
+    dec.innerHTML = `
+      <p class="hint" style="margin-bottom:10px;font-weight:700">Award point to the winning team:</p>
+      <div class="row center" style="gap:10px">
+        ${G.teams.map((t, i) => `
+          <button class="race-btn" style="background:${t.color}" onclick="awardTeam(${t.id})">
+            🏆 ${esc(t.name)} <span style="font-size:.78rem;opacity:.8">[${i + 1}]</span>
+          </button>`).join("")}
+        <button class="btn danger" style="padding:14px 18px" onclick="markIncorrect()">✘ No One [0]</button>
+      </div>`;
+    $("stageHint").textContent = "Step 2: Click the winning team [1–6] or No One [0].";
+  }
+}
+
+function togglePeek() {
+  if (!G || G.phase === "mirror") return;
+  G.peeking = !G.peeking;
+  $("stageText").classList.toggle("mir", G.peeking);
+  $("btnPeek").textContent = G.peeking ? "👁 Normal" : "🪞 Mirror";
+}
+
+// PHASE 3: RESULT & SECRET DOUBLE POINTS REVEAL
+function awardTeam(teamId) {
+  if (!G || G.phase !== "opened") return;
+  G.phase = "result";
+  const team = G.teams[teamId];
+  const isDouble = G.secretDoubleIndices.has(G.idx);
+  const pts = isDouble ? 2 : 1;
+
+  team.score += pts;
+  team.correct += 1;
+  if (isDouble) team.doublesWon += 1;
+
+  renderMiniLb(team.id);
+  $("decideControls").style.display = "none";
+
+  const rb = $("resultBanner");
+  if (isDouble) {
+    rb.className = "result-banner double";
+    rb.textContent = `🔥 SECRET DOUBLE POINTS! ×2 (+2 PTS) · ${team.name}`;
+    sfx.dbl();
+    confetti(55);
+  } else {
+    rb.className = "result-banner ok";
+    rb.textContent = `✔ +1 Point · ${team.name}`;
+    sfx.ok();
+  }
+  showNextButton();
+}
+
+function markIncorrect() {
+  if (!G || G.phase !== "opened") return;
+  G.phase = "result";
+  $("decideControls").style.display = "none";
+  const rb = $("resultBanner");
+  rb.className = "result-banner no";
+  rb.textContent = "✘ No Points";
+  sfx.fail();
+  showNextButton();
+}
+
+function showNextButton() {
+  const isLast = G.idx >= G.deck.length - 1;
+  const bn = $("btnNext");
+  bn.textContent = isLast ? "🏆 FINAL LEADERBOARD" : "NEXT QUESTION →";
+  bn.style.display = "inline-flex";
+  $("stageHint").textContent = "Press Enter or Space to continue.";
+}
+
+function nextQuestion() {
+  if (!G || G.phase !== "result") return;
+  G.idx++;
+  if (G.idx >= G.deck.length) {
+    G.finished = true;
+    openLeaderboard(true);
+  } else {
+    loadQuestion();
+  }
+}
+
+/* ==========================================================================
+   LEADERBOARD & PODIUM
+   ========================================================================== */
+function openLeaderboard(isFinal = false) {
+  clearInterval(timerIv); timerIv = null;
+  $("lbHeading").textContent = isFinal ? "🏆 Final Podium & Leaderboard" : "🏆 Live Leaderboard";
+  $("btnResume").style.display = (!isFinal && G && !G.finished) ? "inline-flex" : "none";
+  renderLeaderboard();
+  showView("viewLb");
+  if (isFinal) { sfx.win(); confetti(80); }
+}
+
+function renderLeaderboard() {
+  if (!G) return;
+  const ranked = G.teams.slice().sort((a, b) => b.score - a.score || b.correct - a.correct);
+
+  // Visual Podium for 2+ teams
+  if (ranked.length >= 2) {
+    const order = ranked.length >= 3 ? [1, 0, 2] : [1, 0];
+    $("podiumArea").innerHTML = `<div class="podium">` + order.map(pos => {
+      const t = ranked[pos];
+      const medal = ["🥇", "🥈", "🥉"][pos];
+      return `<div class="pod-col pod-${pos + 1}">
+        <div style="font-size:1.7rem">${medal}</div>
+        <div style="margin:4px 0;font-size:1.05rem">${esc(t.name)}</div>
+        <div style="font-size:1.35rem">${t.score} pts</div>
+      </div>`;
+    }).join("") + `</div>`;
+  } else {
+    $("podiumArea").innerHTML = "";
+  }
+
+  $("lbTable").innerHTML = `
+    <tr><th>Rank</th><th>Team</th><th>Correct</th><th>🔥 ×2 Won</th><th>Total Score</th><th>Adjust</th></tr>` +
+    ranked.map((t, i) => `
+      <tr>
+        <td><b>#${i + 1}</b></td>
+        <td><div class="row" style="gap:8px"><span class="team-dot" style="background:${t.color}"></span><b>${esc(t.name)}</b></div></td>
+        <td>${t.correct}</td>
+        <td>${t.doublesWon}</td>
+        <td><b style="font-size:1.15rem;color:var(--accent)">${t.score}</b></td>
+        <td>
+          <button class="btn sm" onclick="adjustScore(${t.id}, -1)">−1</button>
+          <button class="btn sm" onclick="adjustScore(${t.id}, 1)">+1</button>
+        </td>
+      </tr>`).join("");
+}
+
+function adjustScore(teamId, delta) {
+  if (!G) return;
+  const t = G.teams[teamId];
+  if (!t) return;
+  t.score = Math.max(0, t.score + delta);
+  renderLeaderboard();
+}
+
+function resumeGame() {
+  if (!G || G.finished) return backToSetup();
+  showView("viewGame");
+  renderMiniLb();
+}
+
+function playAgain() { startGame(); }
+
+function backToSetup() {
+  clearInterval(timerIv); timerIv = null;
+  showView("viewSetup");
+  renderPacks();
+}
+
+/* ==========================================================================
+   UTILITIES: CONFETTI, SOUND, THEME, FULLSCREEN, KEYBOARD SHORTCUTS
+   ========================================================================== */
+function confetti(count = 50) {
+  const colors = ["#38bdf8", "#fbbf24", "#22c55e", "#f43f5e", "#8b5cf6"];
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement("div");
+    d.className = "conf";
+    d.style.left = Math.random() * 100 + "vw";
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.8 + Math.random() * 2) + "s";
+    d.style.animationDelay = Math.random() * 0.45 + "s";
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 4200);
+  }
+}
+
+function toggleSound() {
+  cfg.sound = !cfg.sound;
+  $("btnSound").textContent = cfg.sound ? "🔊" : "🔇";
+}
+
+function toggleTheme() {
+  cfg.light = !cfg.light;
+  document.body.classList.toggle("light-theme", cfg.light);
+  $("btnTheme").textContent = cfg.light ? "🌙" : "☀️";
+}
+
+async function toggleFS() {
+  const d = document, e = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      const exitFn = d.exitFullscreen || d.webkitExitFullscreen;
+      if (exitFn) await exitFn.call(d);
+    } else {
+      if (d.fullscreenEnabled === false && !d.webkitFullscreenEnabled) {
+        toast("Fullscreen is blocked in this preview window.");
+        return;
+      }
+      const reqFn = e.requestFullscreen || e.webkitRequestFullscreen;
+      if (!reqFn) {
+        toast("Fullscreen is not supported in this browser.");
+        return;
+      }
+      await reqFn.call(e);
+    }
+  } catch (err) {
+    toast("Fullscreen is blocked in this preview window.");
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) { toggleFS(); return; }
+  if (!$("viewGame").classList.contains("on") || !G) return;
+
+  if (e.code === "Space" || e.key === "Enter") {
+    if (G.phase === "mirror" && e.code === "Space") { e.preventDefault(); openAnswer(); }
+    else if (G.phase === "result") { e.preventDefault(); nextQuestion(); }
+  } else if (G.phase === "opened") {
+    if (G.mode === "turns") {
+      if (e.key === "1") { e.preventDefault(); awardTeam(activeTeam().id); }
+      if (e.key === "2") { e.preventDefault(); markIncorrect(); }
+    } else {
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= G.teams.length) { e.preventDefault(); awardTeam(num - 1); }
+      if (e.key === "0") { e.preventDefault(); markIncorrect(); }
+    }
+  }
+});
+
+/* Expose handlers for inline HTML attributes */
+Object.assign(window, {
+  toggleSound, toggleTheme, toggleFS,
+  renderPacks, togglePack, clearPackSelection, openPackModal, updateLineCount, savePack, loadSamplePack, previewPack, confirmDeletePack, closeModal,
+  setTeamCount, renameTeam, setMode, setTimerOn, setTimerSec, setDoubleCount,
+  startGame, togglePause, openAnswer, togglePeek, awardTeam, markIncorrect, nextQuestion,
+  openLeaderboard, adjustScore, resumeGame, playAgain, backToSetup
+});
+
+renderSetupControls();
+initFirebase();
+</script>
+</body>
+</html>
