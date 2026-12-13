@@ -137,6 +137,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border: 1px solid var(--border);
   white-space: nowrap;
 }
+button.sync-pill:hover { border-color: var(--accent); }
 .sync-dot {
   width: 8px;
   height: 8px;
@@ -368,7 +369,7 @@ textarea.input { min-height: 170px; resize: vertical; line-height: 1.55; }
 
 .team-chips {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
   gap: 8px;
   margin-top: 10px;
 }
@@ -536,10 +537,14 @@ textarea.input { min-height: 170px; resize: vertical; line-height: 1.55; }
   justify-content: center;
   position: relative;
   box-shadow: var(--shadow);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 body.light-theme .mirror-card { background: #ffffff; }
 .mirror-card.opened { border-color: var(--gold); }
+.mirror-card.double-won {
+  border-color: var(--gold);
+  box-shadow: 0 0 42px rgba(251, 191, 36, 0.45);
+}
 
 #stageText {
   font-weight: 900;
@@ -733,6 +738,8 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
   font-weight: 800;
   z-index: 95;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  max-width: min(92vw, 560px);
+  text-align: center;
 }
 .conf {
   position: fixed;
@@ -764,7 +771,9 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
   </div>
 
   <div class="topbar-right">
-    <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">Connecting…</span></div>
+    <button class="sync-pill" id="syncPill" onclick="showSyncStatus()" title="Cloud sync status">
+      <span class="sync-dot"></span><span id="syncText">Connecting…</span>
+    </button>
     <button class="btn sm icon-btn" id="btnSound" onclick="toggleSound()" title="Toggle Sound">🔊</button>
     <button class="btn sm icon-btn" id="btnTheme" onclick="toggleTheme()" title="Light / Projector Theme">☀️</button>
     <button class="btn sm icon-btn" onclick="toggleFS()" title="Fullscreen (F)">⛶</button>
@@ -932,7 +941,7 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 </main>
 
 <!-- ==================== ADD / EDIT PACK MODAL ==================== -->
-<div class="overlay" id="packModal">
+<div class="overlay" id="packModal" onclick="if(event.target===this)closeModal('packModal')">
   <div class="modal">
     <div class="row between" style="margin-bottom:12px">
       <h3 id="packModalTitle">＋ Add Cloud Pack</h3>
@@ -955,7 +964,7 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 </div>
 
 <!-- ==================== PREVIEW PACK MODAL ==================== -->
-<div class="overlay" id="previewModal">
+<div class="overlay" id="previewModal" onclick="if(event.target===this)closeModal('previewModal')">
   <div class="modal">
     <div class="row between" style="margin-bottom:12px">
       <h3 id="previewTitle">Pack Preview</h3>
@@ -966,7 +975,7 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 </div>
 
 <!-- ==================== CONFIRM DELETE MODAL ==================== -->
-<div class="overlay" id="confirmModal">
+<div class="overlay" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
   <div class="modal" style="max-width:400px">
     <h3 style="margin-bottom:8px">Delete Pack?</h3>
     <p class="hint" id="confirmMsg" style="margin-bottom:16px"></p>
@@ -980,10 +989,6 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; colo
 <div id="toast"></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
 /* ==========================================================================
    STATE & TEAM COLOURS
    ========================================================================== */
@@ -993,7 +998,9 @@ const TEAM_COLORS = [
   { name: "Emerald Green",  hex: "#10b981" },
   { name: "Amber Gold",     hex: "#f59e0b" },
   { name: "Violet Purple",  hex: "#8b5cf6" },
-  { name: "Cyan Teal",      hex: "#06b6d4" }
+  { name: "Cyan Teal",      hex: "#06b6d4" },
+  { name: "Hot Pink",       hex: "#ec4899" },
+  { name: "Lime Green",     hex: "#84cc16" }
 ];
 
 const SAMPLE_PACK = {
@@ -1012,8 +1019,13 @@ const SAMPLE_PACK = {
   ]
 };
 
-const appId = typeof __app_id !== "undefined" ? __app_id : "mirror-reading-studio";
-let db = null, auth = null, user = null, cloudConnected = false;
+const STORAGE_PACKS_KEY = "mirror_reading_local_packs_v1";
+const STORAGE_CFG_KEY = "mirror_reading_cfg_v1";
+const CLOUD_NAMESPACE = "mirror-reading-studio";
+
+let db = null, auth = null, fb = null, cloudConnected = false;
+let lastSyncMessage = "Connecting to Firebase…";
+let unsubscribePacks = null;
 
 let packs = [];
 let selectedPackIds = new Set();
@@ -1021,7 +1033,7 @@ let editingPackId = null;
 
 const cfg = {
   teamCount: 2,
-  teamNames: ["Team 1", "Team 2", "Team 3", "Team 4", "Team 5", "Team 6"],
+  teamNames: ["Team 1", "Team 2", "Team 3", "Team 4", "Team 5", "Team 6", "Team 7", "Team 8"],
   mode: "turns", // "turns" | "race"
   timerOn: true,
   timerSec: 15,
@@ -1035,14 +1047,64 @@ let timerIv = null;
 let AC = null;
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.random() * (i + 1) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 
 let toastT;
 const toast = msg => {
-  const el = $("toast"); el.textContent = msg; el.style.display = "block";
-  clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", 3000);
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.display = "none"; }, 3600);
 };
+
+/* ==========================================================================
+   LOCAL STORAGE HELPERS (Fallback + Settings Persistence)
+   ========================================================================== */
+function loadLocalCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      Object.assign(cfg, saved);
+    }
+  } catch (e) {}
+  if (!Array.isArray(cfg.teamNames)) cfg.teamNames = [];
+  while (cfg.teamNames.length < 8) cfg.teamNames.push(`Team ${cfg.teamNames.length + 1}`);
+  cfg.teamCount = Math.max(1, Math.min(8, +cfg.teamCount || 2));
+
+  document.body.classList.toggle("light-theme", !!cfg.light);
+  $("btnTheme").textContent = cfg.light ? "🌙" : "☀️";
+  $("btnSound").textContent = cfg.sound ? "🔊" : "🔇";
+  $("timerToggle").checked = !!cfg.timerOn;
+  $("modeTurns").classList.toggle("on", cfg.mode === "turns");
+  $("modeRace").classList.toggle("on", cfg.mode === "race");
+}
+
+function saveLocalCfg() {
+  try { localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+}
+
+function loadLocalPacks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_PACKS_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch (e) { return []; }
+}
+
+function saveLocalPacks(list) {
+  try { localStorage.setItem(STORAGE_PACKS_KEY, JSON.stringify(list)); } catch (e) {}
+}
 
 /* ==========================================================================
    WEB AUDIO SYNTHESIZED SOUND EFFECTS
@@ -1051,6 +1113,7 @@ function tone(f, dur = 0.12, type = "sine", vol = 0.14, delay = 0) {
   if (!cfg.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume().catch(() => {});
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + delay;
     o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(vol, t);
@@ -1072,68 +1135,135 @@ const sfx = {
 };
 
 /* ==========================================================================
-   FIREBASE CLOUD LIBRARY (mirror_packs)
+   FIREBASE CLOUD LIBRARY (mirror_packs) — RESILIENT DYNAMIC IMPORTS
    ========================================================================== */
-function setSyncBadge(state, label) {
+function setSyncBadge(state, label, detail = "") {
   $("syncPill").className = "sync-pill " + state;
   $("syncText").textContent = label;
+  lastSyncMessage = detail || label;
+  $("syncPill").title = lastSyncMessage;
+}
+
+function showSyncStatus() {
+  if (cloudConnected) {
+    toast("☁ Connected to Firebase Cloud Library (mirror-98d33).");
+  } else {
+    toast(lastSyncMessage);
+  }
+}
+
+function explainFirebaseError(err) {
+  const code = err?.code || "";
+  if (code.includes("configuration-not-found") || code.includes("operation-not-allowed") || code.includes("admin-restricted-operation")) {
+    return "Firebase: Enable 'Anonymous' sign-in in Build → Authentication → Sign-in method.";
+  }
+  if (code.includes("permission-denied")) {
+    return "Firebase: Permission denied — publish your Firestore Rules in Firebase Console.";
+  }
+  if (code.includes("unauthorized-domain")) {
+    return "Firebase: Add this domain under Authentication → Settings → Authorized domains.";
+  }
+  if (code.includes("not-found") || code.includes("failed-precondition")) {
+    return "Firebase: Create a Firestore Database in Build → Firestore Database first.";
+  }
+  return "Firebase offline — using local storage (" + (code || err?.message || "no connection") + ").";
+}
+
+function getPacksCol() {
+  return fb.collection(db, "artifacts", CLOUD_NAMESPACE, "public", "data", "mirror_packs");
 }
 
 async function initFirebase() {
+  packs = loadLocalPacks();
+  renderPacks();
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDGeKbCGtt8ZnpWJ9htMxUtiz85R_vCI7U",
+    authDomain: "mirror-98d33.firebaseapp.com",
+    projectId: "mirror-98d33",
+    storageBucket: "mirror-98d33.firebasestorage.app",
+    messagingSenderId: "16591995039",
+    appId: "1:16591995039:web:c1348af214c139e7da62aa",
+    measurementId: "G-N59C48XQEG"
+  };
+
+  if (!firebaseConfig || !firebaseConfig.apiKey) {
+    setSyncBadge("offline", "💾 Offline Local", "No Firebase config found — saving locally.");
+    return;
+  }
+
   try {
-    const firebaseConfig = {
-  apiKey: "AIzaSyDGeKbCGtt8ZnpWJ9htMxUtiz85R_vCI7U",
-  authDomain: "mirror-98d33.firebaseapp.com",
-  projectId: "mirror-98d33",
-  storageBucket: "mirror-98d33.firebasestorage.app",
-  messagingSenderId: "16591995039",
-  appId: "1:16591995039:web:c1348af214c139e7da62aa",
-  measurementId: "G-N59C48XQEG"
-};
-    if (!fbCfg || !fbCfg.apiKey) {
-      setSyncBadge("offline", "💾 Offline Local");
-      renderPacks();
-      return;
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+    fb = fsMod;
+
+    const app = appMod.initializeApp(firebaseConfig);
+    auth = authMod.getAuth(app);
+    try {
+      db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    } catch {
+      db = fsMod.getFirestore(app);
     }
-    const app = initializeApp(fbCfg);
-    auth = getAuth(app);
-    db = getFirestore(app);
 
-    const token = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
-    if (token) await signInWithCustomToken(auth, token);
-    else await signInAnonymously(auth);
+    let authError = null;
+    try {
+      await authMod.signInAnonymously(auth);
+    } catch (e) {
+      authError = e;
+      console.warn("Firebase anonymous auth warning:", e?.code || e?.message);
+    }
 
-    user = auth.currentUser;
-    if (!user) { setSyncBadge("offline", "💾 Offline Local"); renderPacks(); return; }
+    let gotFirstSnapshot = false;
+    const connectTimeout = setTimeout(() => {
+      if (!gotFirstSnapshot) {
+        cloudConnected = false;
+        const msg = authError
+          ? explainFirebaseError(authError)
+          : "Firebase timed out — verify Firestore Database is created in Firebase Console.";
+        setSyncBadge("offline", "💾 Offline Local", msg);
+      }
+    }, 8000);
 
-    cloudConnected = true;
-    setSyncBadge("synced", "☁ Cloud Synced");
+    if (unsubscribePacks) unsubscribePacks();
+    unsubscribePacks = fsMod.onSnapshot(getPacksCol(), snap => {
+      gotFirstSnapshot = true;
+      clearTimeout(connectTimeout);
+      cloudConnected = true;
+      setSyncBadge("synced", "☁ Cloud Synced", "Connected to Firebase Cloud Library.");
 
-    const colRef = collection(db, "artifacts", appId, "public", "data", "mirror_packs");
-    onSnapshot(colRef, snap => {
-      packs = [];
+      const nextPacks = [];
       snap.forEach(d => {
         const data = d.data();
-        packs.push({
+        nextPacks.push({
           id: d.id,
           title: data.title || "Untitled Pack",
           items: Array.isArray(data.items) ? data.items : [],
           updatedAt: data.updatedAt || 0
         });
       });
-      packs.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      // Keep only valid selected IDs
+      nextPacks.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      packs = nextPacks;
+      saveLocalPacks(packs);
       selectedPackIds = new Set([...selectedPackIds].filter(id => packs.some(p => p.id === id)));
       renderPacks();
       updateStartBtn();
     }, err => {
-      console.error("Firestore error:", err);
-      setSyncBadge("offline", "💾 Offline Local");
+      clearTimeout(connectTimeout);
+      console.warn("Firestore snapshot notice:", err?.code || err?.message);
+      cloudConnected = false;
+      const msg = authError && err?.code === "permission-denied"
+        ? explainFirebaseError(authError)
+        : explainFirebaseError(err);
+      setSyncBadge("offline", "💾 Offline Local", msg);
     });
   } catch (e) {
-    console.error("Firebase init failed:", e);
-    setSyncBadge("offline", "💾 Offline Local");
-    renderPacks();
+    console.warn("Firebase init notice:", e?.code || e?.message);
+    cloudConnected = false;
+    const msg = explainFirebaseError(e);
+    setSyncBadge("offline", "💾 Offline Local", msg);
   }
 }
 
@@ -1143,7 +1273,7 @@ async function initFirebase() {
 function renderPacks() {
   const q = ($("packSearch").value || "").trim().toLowerCase();
   const list = packs.filter(p =>
-    !q || p.title.toLowerCase().includes(q) || p.items.some(it => it.text.toLowerCase().includes(q))
+    !q || p.title.toLowerCase().includes(q) || p.items.some(it => (it.text || "").toLowerCase().includes(q))
   );
 
   if (!packs.length) {
@@ -1169,17 +1299,18 @@ function renderPacks() {
   $("packList").innerHTML = list.map(p => {
     const sel = selectedPackIds.has(p.id);
     const preview = p.items.slice(0, 2).map(x => x.text).join(" · ");
+    const pid = esc(p.id);
     return `
-      <div class="pack-card ${sel ? "sel" : ""}" onclick="togglePack('${p.id}')">
-        <input type="checkbox" class="pack-check" ${sel ? "checked" : ""} onclick="event.stopPropagation();togglePack('${p.id}')">
+      <div class="pack-card ${sel ? "sel" : ""}" onclick="togglePack('${pid}')">
+        <input type="checkbox" class="pack-check" ${sel ? "checked" : ""} onclick="event.stopPropagation();togglePack('${pid}')">
         <div class="pack-info">
           <div class="pack-title">${esc(p.title)}<span class="pack-badge">${p.items.length} items</span></div>
           <div class="pack-preview">${esc(preview || "Empty pack")}</div>
         </div>
         <div class="row" style="gap:4px;flex:none" onclick="event.stopPropagation()">
-          <button class="btn sm icon-btn" title="Preview" onclick="previewPack('${p.id}')">👁</button>
-          <button class="btn sm icon-btn" title="Edit" onclick="openPackModal('${p.id}')">✏️</button>
-          <button class="btn sm icon-btn danger" title="Delete" onclick="confirmDeletePack('${p.id}')">🗑</button>
+          <button class="btn sm icon-btn" title="Preview" onclick="previewPack('${pid}')">👁</button>
+          <button class="btn sm icon-btn" title="Edit" onclick="openPackModal('${pid}')">✏️</button>
+          <button class="btn sm icon-btn danger" title="Delete" onclick="confirmDeletePack('${pid}')">🗑</button>
         </div>
       </div>`;
   }).join("");
@@ -1197,7 +1328,7 @@ function getSelectedItems() {
   const seen = new Set(), out = [];
   packs.filter(p => selectedPackIds.has(p.id)).forEach(p => {
     p.items.forEach(it => {
-      const k = it.text.trim().toLowerCase();
+      const k = (it.text || "").trim().toLowerCase();
       if (k && !seen.has(k)) { seen.add(k); out.push(it); }
     });
   });
@@ -1241,35 +1372,42 @@ function updateLineCount() {
   $("lineCount").textContent = `${n} item${n === 1 ? "" : "s"}`;
 }
 
+function savePackLocally(payload) {
+  if (editingPackId) {
+    const p = packs.find(x => x.id === editingPackId);
+    if (p) Object.assign(p, payload);
+  } else {
+    const id = "local_" + Date.now();
+    packs.unshift({ id, ...payload });
+    selectedPackIds.add(id);
+  }
+  saveLocalPacks(packs);
+  renderPacks();
+}
+
 async function savePack() {
   const title = $("packNameInput").value.trim() || "Untitled Pack";
   const items = parseLines($("packItemsInput").value);
   if (!items.length) return toast("Add at least one word or sentence.");
 
   const payload = { title, items, updatedAt: Date.now() };
-  if (cloudConnected && db && user) {
+  if (cloudConnected && db && fb) {
     try {
-      if (editingPackId) {
-        await updateDoc(doc(db, "artifacts", appId, "public", "data", "mirror_packs", editingPackId), payload);
+      if (editingPackId && !editingPackId.startsWith("local_") && !editingPackId.startsWith("sample_")) {
+        await fb.updateDoc(fb.doc(db, "artifacts", CLOUD_NAMESPACE, "public", "data", "mirror_packs", editingPackId), payload);
         toast("Pack updated in Cloud ☁️");
       } else {
-        const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "mirror_packs"), payload);
+        const ref = await fb.addDoc(getPacksCol(), payload);
         selectedPackIds.add(ref.id);
         toast("Pack saved to Cloud ☁️");
       }
     } catch (e) {
-      toast("Cloud save failed.");
+      console.warn("Cloud save notice:", e?.code || e?.message);
+      savePackLocally(payload);
+      toast("Saved locally — " + explainFirebaseError(e));
     }
   } else {
-    if (editingPackId) {
-      const p = packs.find(x => x.id === editingPackId);
-      if (p) Object.assign(p, payload);
-    } else {
-      const id = "local_" + Date.now();
-      packs.unshift({ id, ...payload });
-      selectedPackIds.add(id);
-    }
-    renderPacks();
+    savePackLocally(payload);
     toast("Pack saved locally ✔");
   }
   closeModal("packModal");
@@ -1277,19 +1415,23 @@ async function savePack() {
 
 async function loadSamplePack() {
   const payload = { ...SAMPLE_PACK, updatedAt: Date.now() };
-  if (cloudConnected && db && user) {
+  if (cloudConnected && db && fb) {
     try {
-      const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "mirror_packs"), payload);
+      const ref = await fb.addDoc(getPacksCol(), payload);
       selectedPackIds.add(ref.id);
       toast("Sample Pack loaded to Cloud ✨");
-    } catch (e) { toast("Could not save sample pack."); }
-  } else {
-    const id = "sample_" + Date.now();
-    packs.unshift({ id, ...payload });
-    selectedPackIds.add(id);
-    renderPacks();
-    toast("Sample Pack loaded ✨");
+      return;
+    } catch (e) {
+      console.warn("Sample pack cloud save notice:", e?.code || e?.message);
+      toast("Saved sample locally — " + explainFirebaseError(e));
+    }
   }
+  const id = "sample_" + Date.now();
+  packs.unshift({ id, ...payload });
+  selectedPackIds.add(id);
+  saveLocalPacks(packs);
+  renderPacks();
+  toast("Sample Pack loaded ✨");
 }
 
 function previewPack(id) {
@@ -1309,13 +1451,16 @@ function confirmDeletePack(id) {
   $("confirmYesBtn").onclick = async () => {
     closeModal("confirmModal");
     selectedPackIds.delete(id);
-    if (cloudConnected && db && user) {
+    if (cloudConnected && db && fb && !id.startsWith("local_") && !id.startsWith("sample_")) {
       try {
-        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "mirror_packs", id));
+        await fb.deleteDoc(fb.doc(db, "artifacts", CLOUD_NAMESPACE, "public", "data", "mirror_packs", id));
         toast("Pack deleted ✔");
-      } catch (e) { toast("Delete failed."); }
+      } catch (e) {
+        toast("Delete failed — " + explainFirebaseError(e));
+      }
     } else {
       packs = packs.filter(x => x.id !== id);
+      saveLocalPacks(packs);
       renderPacks();
       toast("Pack deleted ✔");
     }
@@ -1329,8 +1474,8 @@ function closeModal(id) { $(id).classList.remove("on"); }
    SIMPLE GAME SETUP CONTROLS
    ========================================================================== */
 function renderSetupControls() {
-  // Team count pills (1-6)
-  $("teamCountPills").innerHTML = [1, 2, 3, 4, 5, 6].map(n =>
+  // Team count pills (1-8)
+  $("teamCountPills").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n =>
     `<button class="pill ${cfg.teamCount === n ? "on" : ""}" onclick="setTeamCount(${n})">${n}</button>`
   ).join("");
 
@@ -1356,16 +1501,17 @@ function renderSetupControls() {
   $("doubleCustom").value = cfg.doubleCount;
 }
 
-function setTeamCount(n) { cfg.teamCount = n; renderSetupControls(); }
-function renameTeam(i, val) { cfg.teamNames[i] = val.trim() || `Team ${i + 1}`; }
+function setTeamCount(n) { cfg.teamCount = Math.max(1, Math.min(8, +n || 2)); saveLocalCfg(); renderSetupControls(); }
+function renameTeam(i, val) { cfg.teamNames[i] = val.trim() || `Team ${i + 1}`; saveLocalCfg(); }
 function setMode(m) {
   cfg.mode = m;
   $("modeTurns").classList.toggle("on", m === "turns");
   $("modeRace").classList.toggle("on", m === "race");
+  saveLocalCfg();
 }
-function setTimerOn(on) { cfg.timerOn = on; renderSetupControls(); }
-function setTimerSec(v) { cfg.timerSec = Math.max(3, Math.min(120, +v || 15)); renderSetupControls(); }
-function setDoubleCount(v) { cfg.doubleCount = Math.max(0, Math.min(50, +v || 0)); renderSetupControls(); }
+function setTimerOn(on) { cfg.timerOn = on; saveLocalCfg(); renderSetupControls(); }
+function setTimerSec(v) { cfg.timerSec = Math.max(3, Math.min(120, +v || 15)); saveLocalCfg(); renderSetupControls(); }
+function setDoubleCount(v) { cfg.doubleCount = Math.max(0, Math.min(50, +v || 0)); saveLocalCfg(); renderSetupControls(); }
 
 /* ==========================================================================
    GAMEPLAY ENGINE — "OPEN ANSWER FIRST, THEN DECIDE"
@@ -1438,6 +1584,30 @@ function fitFontSize(text) {
   return "clamp(1.35rem, 3.2vw, 2.3rem)";
 }
 
+function startTimerLoop() {
+  clearInterval(timerIv); timerIv = null;
+  if (!G || !G.timerOn || G.phase !== "mirror" || G.rem <= 0) return;
+  let lastNow = performance.now();
+  timerIv = setInterval(() => {
+    if (!G || G.paused || G.phase !== "mirror") { lastNow = performance.now(); return; }
+    const now = performance.now();
+    G.rem = Math.max(0, G.rem - (now - lastNow) / 1000);
+    lastNow = now;
+    updateTimerUI();
+    const sec = Math.ceil(G.rem);
+    if (G.rem <= 5 && sec !== G.lastTickSec && sec > 0) {
+      G.lastTickSec = sec;
+      sfx.tick();
+    }
+    if (G.rem <= 0) {
+      clearInterval(timerIv); timerIv = null;
+      $("timeupTag").classList.add("show");
+      $("btnPause").disabled = true;
+      sfx.timeup();
+    }
+  }, 80);
+}
+
 // PHASE 1: MIRROR READING (No double points hint!)
 function loadQuestion() {
   clearInterval(timerIv); timerIv = null;
@@ -1467,7 +1637,7 @@ function loadQuestion() {
   st.textContent = item.text;
   st.style.fontSize = fitFontSize(item.text);
   st.className = "mir";
-  $("mirrorCard").classList.remove("opened");
+  $("mirrorCard").classList.remove("opened", "double-won");
   $("stageNote").classList.remove("show");
   $("stageNote").textContent = "";
   $("btnPeek").classList.remove("show");
@@ -1487,25 +1657,7 @@ function loadQuestion() {
     $("btnPause").textContent = "⏸ Pause";
     $("btnPause").disabled = false;
     updateTimerUI();
-    let lastNow = performance.now();
-    timerIv = setInterval(() => {
-      if (G.paused || G.phase !== "mirror") { lastNow = performance.now(); return; }
-      const now = performance.now();
-      G.rem = Math.max(0, G.rem - (now - lastNow) / 1000);
-      lastNow = now;
-      updateTimerUI();
-      const sec = Math.ceil(G.rem);
-      if (G.rem <= 5 && sec !== G.lastTickSec && sec > 0) {
-        G.lastTickSec = sec;
-        sfx.tick();
-      }
-      if (G.rem <= 0) {
-        clearInterval(timerIv); timerIv = null;
-        $("timeupTag").classList.add("show");
-        $("btnPause").disabled = true;
-        sfx.timeup();
-      }
-    }, 80);
+    startTimerLoop();
   }
 }
 
@@ -1564,7 +1716,7 @@ function openAnswer() {
           </button>`).join("")}
         <button class="btn danger" style="padding:14px 18px" onclick="markIncorrect()">✘ No One [0]</button>
       </div>`;
-    $("stageHint").textContent = "Step 2: Click the winning team [1–6] or No One [0].";
+    $("stageHint").textContent = `Step 2: Click the winning team [1–${G.teams.length}] or No One [0].`;
   }
 }
 
@@ -1578,8 +1730,9 @@ function togglePeek() {
 // PHASE 3: RESULT & SECRET DOUBLE POINTS REVEAL
 function awardTeam(teamId) {
   if (!G || G.phase !== "opened") return;
-  G.phase = "result";
   const team = G.teams[teamId];
+  if (!team) return;
+  G.phase = "result";
   const isDouble = G.secretDoubleIndices.has(G.idx);
   const pts = isDouble ? 2 : 1;
 
@@ -1592,6 +1745,7 @@ function awardTeam(teamId) {
 
   const rb = $("resultBanner");
   if (isDouble) {
+    $("mirrorCard").classList.add("double-won");
     rb.className = "result-banner double";
     rb.textContent = `🔥 SECRET DOUBLE POINTS! ×2 (+2 PTS) · ${team.name}`;
     sfx.dbl();
@@ -1694,6 +1848,7 @@ function resumeGame() {
   if (!G || G.finished) return backToSetup();
   showView("viewGame");
   renderMiniLb();
+  startTimerLoop();
 }
 
 function playAgain() { startGame(); }
@@ -1724,12 +1879,14 @@ function confetti(count = 50) {
 function toggleSound() {
   cfg.sound = !cfg.sound;
   $("btnSound").textContent = cfg.sound ? "🔊" : "🔇";
+  saveLocalCfg();
 }
 
 function toggleTheme() {
   cfg.light = !cfg.light;
   document.body.classList.toggle("light-theme", cfg.light);
   $("btnTheme").textContent = cfg.light ? "🌙" : "☀️";
+  saveLocalCfg();
 }
 
 async function toggleFS() {
@@ -1756,7 +1913,12 @@ async function toggleFS() {
 }
 
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "Escape") {
+    ["packModal", "previewModal", "confirmModal"].forEach(closeModal);
+    return;
+  }
+  const tag = document.activeElement?.tagName || "";
+  if (/INPUT|TEXTAREA/.test(tag)) return;
   if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) { toggleFS(); return; }
   if (!$("viewGame").classList.contains("on") || !G) return;
 
@@ -1777,13 +1939,14 @@ document.addEventListener("keydown", e => {
 
 /* Expose handlers for inline HTML attributes */
 Object.assign(window, {
-  toggleSound, toggleTheme, toggleFS,
+  showSyncStatus, toggleSound, toggleTheme, toggleFS,
   renderPacks, togglePack, clearPackSelection, openPackModal, updateLineCount, savePack, loadSamplePack, previewPack, confirmDeletePack, closeModal,
   setTeamCount, renameTeam, setMode, setTimerOn, setTimerSec, setDoubleCount,
   startGame, togglePause, openAnswer, togglePeek, awardTeam, markIncorrect, nextQuestion,
   openLeaderboard, adjustScore, resumeGame, playAgain, backToSetup
 });
 
+loadLocalCfg();
 renderSetupControls();
 initFirebase();
 </script>
