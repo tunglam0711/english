@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 1 English — 5-Phase Review Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --card: #1e293b;
+        --content: #0f172a;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #6366f1;
+        --primary-foreground: #ffffff;
+      }
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-pop { animation: popIn 0.28s ease-out both; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .animate-float { animation: floaty 2.8s ease-in-out infinite; }
+    .card-flip { transition: transform 0.25s ease, box-shadow 0.2s ease; }
+    .card-flip:active { transform: scale(0.96); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
+            🌟
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">
+              Grade 1 English Review Adventure
+            </h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">
+              Semester 1 (Units 1–8) • 31 Words • 5 Learning Phases
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 font-bold text-sm" title="Total Stars Earned">
+            <span>⭐</span>
+            <span id="star-count" class="tabular-nums">0</span>
+          </div>
+          <button id="btn-voice-settings" type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer flex items-center gap-1.5"
+            title="Configure Google AI Studio Gemini 3.8 TTS Voice">
+            🎙️ AI Studio 3.8
+          </button>
+          <button id="btn-speed" type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer"
+            title="Toggle voice speed">
+            🐢 Slow Voice
+          </button>
+          <button id="btn-sound" type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer"
+            title="Toggle sound effects">
+            🎵 SFX On
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Studio 3.8 Voice Settings Drawer -->
+      <div id="tts-panel" class="hidden mt-3 pt-3 border-t border-[var(--border)] bg-[var(--content)] rounded-xl p-3 sm:p-4 space-y-3 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+              🎙️ Google AI Studio — Gemini 3.8 Natural Voice
+            </h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Uses <code class="font-mono">gemini-3.8-flash-tts</code> / <code class="font-mono">gemini-3.8-flash-lite-tts</code> and caches every word locally in your browser so replays are instant &amp; free.
+            </p>
+          </div>
+          <button id="btn-close-tts" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+            ✕ Close
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-1 space-y-1">
+            <label for="input-api-key" class="block text-xs font-bold text-[var(--muted-foreground)]">AI Studio API Key</label>
+            <div class="flex gap-1.5">
+              <input id="input-api-key" type="password" placeholder="AIza..." autocomplete="off"
+                class="w-full min-w-0 px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+              <button id="btn-toggle-key" type="button" class="px-2.5 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--card)] cursor-pointer" title="Show/Hide Key">👁️</button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="select-model" class="block text-xs font-bold text-[var(--muted-foreground)]">Gemini 3.8 TTS Model</label>
+            <select id="select-model"
+              class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Most Natural)</option>
+              <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Fastest &amp; Light)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="select-voice" class="block text-xs font-bold text-[var(--muted-foreground)]">Teacher Voice</label>
+            <select id="select-voice"
+              class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="Sulafat">Sulafat — Warm Teacher (Recommended)</option>
+              <option value="Leda">Leda — Youthful &amp; Bright</option>
+              <option value="Zephyr">Zephyr — Cheerful &amp; Clear</option>
+              <option value="Achird">Achird — Friendly &amp; Kind</option>
+              <option value="Vindemiatrix">Vindemiatrix — Soft &amp; Gentle</option>
+              <option value="Puck">Puck — Upbeat &amp; Fun</option>
+              <option value="Kore">Kore — Crisp &amp; Clear</option>
+              <option value="Aoede">Aoede — Breezy &amp; Natural</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-save-tts" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shadow-sm">
+              💾 Save Settings
+            </button>
+            <button id="btn-preload-unit" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer shadow-sm">
+              ⚡ Generate All 62 Clips (Only 2 Requests!)
+            </button>
+            <button id="btn-export-offline" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer shadow-sm"
+              title="Download a single standalone HTML file with all 62 natural voices embedded inside (works offline on any PC, no API key needed)">
+              📦 Save Offline HTML
+            </button>
+            <button id="btn-export-json" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer"
+              title="Export cached audio clips as a backup JSON file">
+              ⬇️ Export Audio
+            </button>
+            <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer"
+              title="Import a previously exported audio JSON file">
+              ⬆️ Import Audio
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btn-clear-cache" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-rose-400 cursor-pointer">
+              🗑️ Clear Cache
+            </button>
+          </div>
+          <div id="tts-status" class="text-xs font-semibold text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Strip -->
+      <div class="mt-3 pt-3 border-t border-[var(--border)] flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="unit-bar">
+      </div>
+    </header>
+
+    <!-- 5-Phase Navigation Bar -->
+    <nav class="grid grid-cols-5 gap-1.5 sm:gap-2.5" id="phase-nav" aria-label="Learning Phases">
+    </nav>
+
+    <!-- Main Stage -->
+    <main id="stage" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 shadow-sm min-h-[420px] flex flex-col justify-between">
+    </main>
+
+    <!-- Footer Tip -->
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2 space-y-1">
+      <div>Tip: Tap any word or 🔊 button to hear it aloud. In Phase 1 Slides, use ← / → arrows and Spacebar!</div>
+      <div id="voice-mode-footer" class="opacity-85"></div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM CRISP SVGs FOR TRICKY VOCABULARY WORDS
+    // =========================================================================
+    const SVGS = {
+      cup: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="26" y="34" width="54" height="58" rx="12" fill="#38bdf8" stroke="#0284c7" stroke-width="5"/><path d="M80 46 h12 a12 12 0 0 1 0 24 h-12" fill="none" stroke="#0284c7" stroke-width="6"/><polygon points="53,48 56,57 66,57 58,63 61,72 53,66 45,72 48,63 40,57 50,57" fill="#fef08a"/><ellipse cx="53" cy="34" rx="25" ry="6" fill="#bae6fd" stroke="#0284c7" stroke-width="4"/></svg>`,
+      can: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="34" y="24" width="52" height="74" rx="10" fill="#ef4444" stroke="#b91c1c" stroke-width="4"/><ellipse cx="60" cy="24" rx="26" ry="7" fill="#e5e7eb" stroke="#6b7280" stroke-width="3"/><ellipse cx="60" cy="24" rx="10" ry="3" fill="#9ca3af"/><path d="M36 52 Q60 40 84 52 L84 68 Q60 80 36 68 Z" fill="#ffffff" opacity="0.9"/><text x="60" y="64" text-anchor="middle" font-size="14" font-weight="900" fill="#b91c1c">CAN</text></svg>`,
+      desk: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="16" y="38" width="88" height="14" rx="4" fill="#d97706" stroke="#92400e" stroke-width="4"/><rect x="24" y="52" width="72" height="22" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="4"/><circle cx="60" cy="63" r="4" fill="#92400e"/><rect x="22" y="52" width="10" height="48" rx="3" fill="#b45309" stroke="#78350f" stroke-width="3"/><rect x="88" y="52" width="10" height="48" rx="3" fill="#b45309" stroke="#78350f" stroke-width="3"/></svg>`,
+      pen: `<svg viewBox="0 0 120 120" class="w-full h-full"><g transform="rotate(-40 60 60)"><rect x="48" y="18" width="24" height="66" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="4"/><rect x="48" y="34" width="24" height="8" fill="#e5e7eb"/><polygon points="48,84 72,84 60,108" fill="#cbd5e1" stroke="#475569" stroke-width="3"/><circle cx="60" cy="106" r="3" fill="#1e293b"/><rect x="72" y="24" width="6" height="26" rx="3" fill="#94a3b8"/></g></svg>`,
+      red: `<svg viewBox="0 0 120 120" class="w-full h-full"><circle cx="60" cy="60" r="34" fill="#ef4444"/><circle cx="28" cy="40" r="10" fill="#ef4444"/><circle cx="94" cy="44" r="9" fill="#ef4444"/><circle cx="84" cy="92" r="11" fill="#ef4444"/><circle cx="32" cy="86" r="8" fill="#ef4444"/><circle cx="60" cy="18" r="8" fill="#ef4444"/><circle cx="50" cy="50" r="7" fill="#fca5a5" opacity="0.6"/></svg>`,
+      gate: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="12" y="32" width="16" height="70" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="3"/><rect x="92" y="32" width="16" height="70" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="3"/><path d="M28 42 Q44 26 58 42 L58 98 L28 98 Z" fill="#f59e0b" stroke="#92400e" stroke-width="4"/><path d="M62 42 Q76 26 92 42 L92 98 L62 98 Z" fill="#f59e0b" stroke="#92400e" stroke-width="4"/><line x1="28" y1="64" x2="92" y2="64" stroke="#92400e" stroke-width="4"/><circle cx="52" cy="74" r="4" fill="#78350f"/><circle cx="68" cy="74" r="4" fill="#78350f"/></svg>`,
+      garden: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="10" y="66" width="100" height="38" rx="10" fill="#4ade80" stroke="#16a34a" stroke-width="4"/><rect x="18" y="48" width="12" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="38" y="48" width="12" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="58" y="48" width="12" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="78" y="48" width="12" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><circle cx="34" cy="34" r="10" fill="#f43f5e"/><circle cx="34" cy="34" r="4" fill="#fde047"/><circle cx="64" cy="28" r="11" fill="#a855f7"/><circle cx="64" cy="28" r="4" fill="#fde047"/><circle cx="92" cy="36" r="10" fill="#fb923c"/><circle cx="92" cy="36" r="4" fill="#fde047"/></svg>`,
+      head: `<svg viewBox="0 0 120 120" class="w-full h-full"><circle cx="60" cy="64" r="34" fill="#fed7aa" stroke="#ea580c" stroke-width="4"/><path d="M26 58 Q30 22 60 22 Q90 22 94 58 Q80 42 60 44 Q40 42 26 58 Z" fill="#451a03"/><circle cx="48" cy="64" r="4" fill="#1e293b"/><circle cx="72" cy="64" r="4" fill="#1e293b"/><path d="M50 78 Q60 86 70 78" fill="none" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/><path d="M60 6 L60 18 M53 12 L60 19 L67 12" stroke="#ef4444" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      hair: `<svg viewBox="0 0 120 120" class="w-full h-full"><circle cx="60" cy="68" r="30" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/><path d="M24 62 Q22 18 60 16 Q98 18 96 62 Q86 38 60 36 Q34 38 24 62 Z" fill="#292524" stroke="#0c0a09" stroke-width="3"/><path d="M36 28 Q50 18 66 26" fill="none" stroke="#78716c" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="68" r="3.5" fill="#1e293b"/><circle cx="71" cy="68" r="3.5" fill="#1e293b"/><path d="M52 80 Q60 86 68 80" fill="none" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round"/><path d="M18 32 L32 32 M26 26 L33 32 L26 38" stroke="#2563eb" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M102 32 L88 32 M94 26 L87 32 L94 38" stroke="#2563eb" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      hat: `<svg viewBox="0 0 120 120" class="w-full h-full"><ellipse cx="60" cy="80" rx="48" ry="15" fill="#fbbf24" stroke="#b45309" stroke-width="4"/><path d="M32 76 C32 36 88 36 88 76 Z" fill="#f59e0b" stroke="#b45309" stroke-width="4"/><path d="M33 66 Q60 76 87 66 L88 75 Q60 85 32 75 Z" fill="#2563eb"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. COMPLETE SEMESTER 1 VOCABULARY (UNITS 1–8, 31 WORDS)
+    // =========================================================================
+    const UNITS = [
+      { id: 0, label: "All Units", short: "All (31)", color: "bg-indigo-500" },
+      { id: 1, label: "Unit 1: Playground", short: "U1", color: "bg-orange-500" },
+      { id: 2, label: "Unit 2: Dining Room", short: "U2", color: "bg-pink-500" },
+      { id: 3, label: "Unit 3: Street Market", short: "U3", color: "bg-red-500" },
+      { id: 4, label: "Unit 4: Bedroom", short: "U4", color: "bg-amber-500" },
+      { id: 5, label: "Unit 5: Fish & Chips", short: "U5", color: "bg-emerald-500" },
+      { id: 6, label: "Unit 6: Classroom", short: "U6", color: "bg-sky-500" },
+      { id: 7, label: "Unit 7: Garden", short: "U7", color: "bg-green-600" },
+      { id: 8, label: "Unit 8: Park", short: "U8", color: "bg-violet-500" }
+    ];
+
+    const WORDS = [
+      { word: "ball", unit: 1, phonics: "b", emoji: "🏀", sentence: "Look at the ___.", full: "Look at the ball." },
+      { word: "book", unit: 1, phonics: "b", emoji: "📗", sentence: "I have a ___.", full: "I have a book." },
+      { word: "bike", unit: 1, phonics: "b", emoji: "🚲", sentence: "I have a ___.", full: "I have a bike." },
+
+      { word: "cake", unit: 2, phonics: "c", emoji: "🎂", sentence: "I like ___.", full: "I like cake." },
+      { word: "car", unit: 2, phonics: "c", emoji: "🚗", sentence: "I have a ___.", full: "I have a car." },
+      { word: "cat", unit: 2, phonics: "c", emoji: "🐱", sentence: "Look at the ___.", full: "Look at the cat." },
+      { word: "cup", unit: 2, phonics: "c", svg: "cup", sentence: "I have a ___.", full: "I have a cup." },
+
+      { word: "apple", unit: 3, phonics: "a", emoji: "🍎", sentence: "I like ___.", full: "I like apple." },
+      { word: "bag", unit: 3, phonics: "a", emoji: "🎒", sentence: "I have a ___.", full: "I have a bag." },
+      { word: "can", unit: 3, phonics: "a", svg: "can", sentence: "I have a ___.", full: "I have a can." },
+      { word: "hat", unit: 3, phonics: "a", svg: "hat", sentence: "I have a ___.", full: "I have a hat." },
+
+      { word: "dog", unit: 4, phonics: "d", emoji: "🐶", sentence: "Look at the ___.", full: "Look at the dog." },
+      { word: "duck", unit: 4, phonics: "d", emoji: "🦆", sentence: "There's a ___.", full: "There's a duck." },
+      { word: "door", unit: 4, phonics: "d", emoji: "🚪", sentence: "There's a ___.", full: "There's a door." },
+      { word: "desk", unit: 4, phonics: "d", svg: "desk", sentence: "There's a ___.", full: "There's a desk." },
+
+      { word: "fish", unit: 5, phonics: "i", emoji: "🐟", sentence: "I like ___.", full: "I like fish." },
+      { word: "chips", unit: 5, phonics: "i", emoji: "🍟", sentence: "I like ___.", full: "I like chips." },
+      { word: "milk", unit: 5, phonics: "i", emoji: "🥛", sentence: "I like ___.", full: "I like milk." },
+      { word: "chicken", unit: 5, phonics: "i", emoji: "🍗", sentence: "I like ___.", full: "I like chicken." },
+
+      { word: "pen", unit: 6, phonics: "e", svg: "pen", sentence: "It's a red ___.", full: "It's a red pen." },
+      { word: "pencil", unit: 6, phonics: "e", emoji: "✏️", sentence: "I have a ___.", full: "I have a pencil." },
+      { word: "bell", unit: 6, phonics: "e", emoji: "🔔", sentence: "There's a ___.", full: "There's a bell." },
+      { word: "red", unit: 6, phonics: "e", svg: "red", sentence: "It's a ___ pen.", full: "It's a red pen." },
+
+      { word: "girl", unit: 7, phonics: "g", emoji: "👧", sentence: "There's a ___.", full: "There's a girl." },
+      { word: "goat", unit: 7, phonics: "g", emoji: "🐐", sentence: "There's a ___.", full: "There's a goat." },
+      { word: "garden", unit: 7, phonics: "g", svg: "garden", sentence: "There's a ___.", full: "There's a garden." },
+      { word: "gate", unit: 7, phonics: "g", svg: "gate", sentence: "There's a ___.", full: "There's a gate." },
+
+      { word: "hand", unit: 8, phonics: "h", emoji: "✋", sentence: "Touch your ___.", full: "Touch your hand." },
+      { word: "horse", unit: 8, phonics: "h", emoji: "🐴", sentence: "There's a ___.", full: "There's a horse." },
+      { word: "head", unit: 8, phonics: "h", svg: "head", sentence: "Touch your ___.", full: "Touch your head." },
+      { word: "hair", unit: 8, phonics: "h", svg: "hair", sentence: "Touch your ___.", full: "Touch your hair." }
+    ];
+
+    const PHASES = [
+      { id: 1, icon: "🖼️", title: "Slides", sub: "See & Say" },
+      { id: 2, icon: "👂", title: "Listen", sub: "Hear & Pick" },
+      { id: 3, icon: "🃏", title: "Match", sub: "Memory Pairs" },
+      { id: 4, icon: "🔤", title: "Spell", sub: "Letter Builder" },
+      { id: 5, icon: "💬", title: "Sentences", sub: "Fill the Blank" }
+    ];
+
+    // =========================================================================
+    // 3. APP STATE & STORAGE
+    // =========================================================================
+    function safeStorageGet(k, fallback = "") {
+      try { return localStorage.getItem(k) || fallback; } catch { return fallback; }
+    }
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch {}
+    }
+
+    const state = {
+      unitId: 0,
+      phase: 1,
+      stars: 0,
+      completedPhases: new Set(),
+      slowVoice: true,
+      soundOn: true,
+      autoPlayTimer: null,
+
+      // AI Studio Gemini 3.8 TTS settings
+      apiKey: safeStorageGet("g1_gemini_api_key", ""),
+      ttsModel: safeStorageGet("g1_gemini_tts_model", "gemini-3.8-flash-tts"),
+      ttsVoice: safeStorageGet("g1_gemini_tts_voice", "Sulafat"),
+      isSpeaking: false,
+      preloading: false,
+
+      // Phase 1: Slides
+      slideIdx: 0,
+      showWord: true,
+
+      // Phase 2: Listen & Pick
+      listenQ: null,
+      listenScore: 0,
+      listenTotal: 0,
+      listenLocked: false,
+
+      // Phase 3: Memory Match
+      matchCards: [],
+      matchFlipped: [],
+      matchMatched: new Set(),
+      matchLock: false,
+      matchMoves: 0,
+
+      // Phase 4: Letter Builder
+      spellWord: null,
+      spellTiles: [],
+      spellAnswer: [],
+      spellScore: 0,
+      spellTotal: 0,
+      spellDone: false,
+
+      // Phase 5: Sentence Hero
+      sentQ: null,
+      sentScore: 0,
+      sentTotal: 0,
+      sentLocked: false
+    };
+
+    function getPool() {
+      if (state.unitId === 0) return WORDS;
+      return WORDS.filter(w => w.unit === state.unitId);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderVisual(item, sizeClass = "w-24 h-24 text-6xl") {
+      if (item.svg && SVGS[item.svg]) {
+        return `<div class="${sizeClass} mx-auto flex items-center justify-center select-none">${SVGS[item.svg]}</div>`;
+      }
+      return `<div class="${sizeClass} mx-auto flex items-center justify-center select-none leading-none">${item.emoji}</div>`;
+    }
+
+    function highlightPhonics(word, letter) {
+      const idx = word.toLowerCase().indexOf(letter.toLowerCase());
+      if (idx === -1) return word;
+      return `${word.slice(0, idx)}<span class="text-rose-500 underline decoration-2 underline-offset-4">${word[idx]}</span>${word.slice(idx + 1)}`;
+    }
+
+    // =========================================================================
+    // 4. NATURAL ACOUSTIC SOUND EFFECTS (WARM MARIMBA / HARP SYNTHESIS)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playMarimbaNote(ctx, freq, startTime, duration = 0.28, volume = 0.14) {
+      // Fundamental + warm 4th harmonic (classic wooden marimba timbre)
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(freq, startTime);
+
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 4, startTime);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, startTime);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.045);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, startTime);
+      filter.frequency.exponentialRampToValueAtTime(700, startTime + duration);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+      osc1.connect(filter);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.02);
+      osc2.stop(startTime + duration + 0.02);
+    }
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (type === "tap") {
+          // Soft wooden marimba tap
+          playMarimbaNote(ctx, 587.33, now, 0.09, 0.09);
+        } else if (type === "good") {
+          // Warm acoustic major triad pluck (C5 - E5 - G5 - C6)
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playMarimbaNote(ctx, f, now + i * 0.065, 0.34, 0.13);
+          });
+        } else if (type === "bad") {
+          // Gentle soft wooden double-drop (never harsh)
+          playMarimbaNote(ctx, 329.63, now, 0.16, 0.11);
+          playMarimbaNote(ctx, 261.63, now + 0.11, 0.22, 0.11);
+        } else if (type === "win") {
+          // Joyful warm harp/xylophone arpeggio
+          [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5].forEach((f, i) => {
+            playMarimbaNote(ctx, f, now + i * 0.075, 0.45, 0.14);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. GOOGLE AI STUDIO GEMINI 3.8 TTS + INDEXEDDB + OFFLINE EMBEDDED PACK
+    // =========================================================================
+    const memAudioCache = new Map();
+    const embeddedAudioMap = new Map();
+    let activeAudioEl = null;
+    let activeSpeakToken = 0;
+
+    function loadEmbeddedAudioPack() {
+      const el = document.getElementById("embedded-audio-pack");
+      if (!el || !el.textContent.trim()) return;
+      try {
+        const pack = JSON.parse(el.textContent);
+        if (pack && pack.clips) {
+          for (const [text, b64] of Object.entries(pack.clips)) {
+            embeddedAudioMap.set(text.trim(), base64ToBlob(b64, "audio/wav"));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          resolve(res.includes(",") ? res.split(",")[1] : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function collectAllCachedClips() {
+      const allTexts = [];
+      WORDS.forEach(w => { allTexts.push(w.word); allTexts.push(w.full); });
+      const clips = {};
+      let count = 0;
+      for (const t of allTexts) {
+        const blob = (await dbGetClip(makeCacheKey(t))) || embeddedAudioMap.get(t.trim());
+        if (blob) {
+          clips[t.trim()] = await blobToBase64(blob);
+          count++;
+        }
+      }
+      return { clips, count, total: allTexts.length };
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openAudioDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open("grade1_gemini38_tts_cache", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("clips")) {
+              db.createObjectStore("clips");
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function dbGetClip(key) {
+      if (memAudioCache.has(key)) return memAudioCache.get(key);
+      const db = await openAudioDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("clips", "readonly");
+          const req = tx.objectStore("clips").get(key);
+          req.onsuccess = () => {
+            if (req.result) memAudioCache.set(key, req.result);
+            resolve(req.result || null);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function dbPutClip(key, blob) {
+      memAudioCache.set(key, blob);
+      const db = await openAudioDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("clips", "readwrite");
+          tx.objectStore("clips").put(blob, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+
+    async function dbClearClips() {
+      memAudioCache.clear();
+      const db = await openAudioDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("clips", "readwrite");
+          tx.objectStore("clips").clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+
+    function base64ToBlob(b64, mimeType = "audio/wav") {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType });
+    }
+
+    function makeCacheKey(text) {
+      // Single cache entry per text works for both Slow (0.86x) and Normal (1.0x) playback
+      return `${state.ttsModel}::${state.ttsVoice}::en-GB::${text.trim()}`;
+    }
+
+    async function callGemini38Raw(text, stylePrompt) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": state.apiKey.trim()
+        },
+        body: JSON.stringify({
+          model: state.ttsModel,
+          store: false,
+          input: [{
+            type: "user_input",
+            content: [{
+              type: "text",
+              text: text,
+              annotations: [{
+                type: "speech_metadata",
+                style: stylePrompt
+              }]
+            }]
+          }],
+          response_format: { type: "audio" },
+          generation_config: {
+            speech_config: [{ voice: state.ttsVoice }]
+          }
+        })
+      });
+
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          detail = errJson?.error?.message || detail;
+        } catch {}
+        throw new Error(detail);
+      }
+
+      const data = await res.json();
+      let audioItem = null;
+      for (const step of data.steps || []) {
+        if (step.type === "model_output") {
+          for (const item of step.content || []) {
+            if (item.type === "audio" && item.data) {
+              audioItem = item;
+            }
+          }
+        }
+      }
+
+      if (!audioItem) {
+        throw new Error("No audio returned from Gemini 3.8 TTS.");
+      }
+
+      return base64ToBlob(audioItem.data, audioItem.mime_type || "audio/wav");
+    }
+
+    async function fetchGemini38TTS(text) {
+      const cacheKey = makeCacheKey(text);
+      const cached = await dbGetClip(cacheKey);
+      if (cached) return cached;
+
+      const stylePrompt = "Warm, cheerful British English primary school teacher with a clear UK accent speaking very clearly and naturally for a 6-year-old child.";
+      const blob = await callGemini38Raw(text, stylePrompt);
+      await dbPutClip(cacheKey, blob);
+      return blob;
+    }
+
+    // Encode a Float32 PCM slice to a 16-bit mono WAV Blob
+    function encodeWavSlice(samples, sampleRate) {
+      const numSamples = samples.length;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    // Adaptive silence slicer: finds the top (expectedCount - 1) longest silent gaps
+    // so internal word pauses inside sentences are never mistaken for item boundaries.
+    async function sliceWavIntoClips(blob, expectedCount) {
+      const ctx = getAudioCtx();
+      const arrayBuf = await blob.arrayBuffer();
+      const audioBuf = await ctx.decodeAudioData(arrayBuf);
+      const ch = audioBuf.getChannelData(0);
+      const sr = audioBuf.sampleRate;
+
+      const winSize = Math.floor(sr * 0.01); // 10ms RMS windows
+      const numWins = Math.floor(ch.length / winSize);
+      const rms = new Float32Array(numWins);
+      let peak = 0;
+      for (let w = 0; w < numWins; w++) {
+        let sum = 0;
+        const start = w * winSize;
+        for (let i = 0; i < winSize; i++) {
+          const v = ch[start + i];
+          sum += v * v;
+        }
+        const val = Math.sqrt(sum / winSize);
+        rms[w] = val;
+        if (val > peak) peak = val;
+      }
+
+      const thresh = Math.max(0.008, peak * 0.025);
+      // Trim leading & trailing silence
+      let firstSpeech = 0;
+      while (firstSpeech < numWins && rms[firstSpeech] < thresh) firstSpeech++;
+      let lastSpeech = numWins - 1;
+      while (lastSpeech > firstSpeech && rms[lastSpeech] < thresh) lastSpeech--;
+
+      // Collect all silent gaps between firstSpeech and lastSpeech
+      const gaps = [];
+      let inGap = false;
+      let gapStart = 0;
+      for (let w = firstSpeech; w <= lastSpeech; w++) {
+        if (rms[w] < thresh) {
+          if (!inGap) { inGap = true; gapStart = w; }
+        } else {
+          if (inGap) {
+            const len = w - gapStart;
+            if (len >= 12) { // >= 120ms candidate gap
+              gaps.push({ start: gapStart, end: w, len, mid: Math.floor((gapStart + w) / 2) });
+            }
+            inGap = false;
+          }
+        }
+      }
+
+      if (gaps.length < expectedCount - 1) {
+        throw new Error(`Found ${gaps.length + 1} audio segments instead of ${expectedCount}. Try again!`);
+      }
+
+      // Take the longest (expectedCount - 1) gaps, then sort chronologically
+      const splitPoints = gaps
+        .sort((a, b) => b.len - a.len)
+        .slice(0, expectedCount - 1)
+        .sort((a, b) => a.mid - b.mid)
+        .map(g => g.mid);
+
+      const padWins = 8; // 80ms breathing room
+      const boundaries = [Math.max(0, firstSpeech - padWins), ...splitPoints, Math.min(numWins, lastSpeech + padWins)];
+      const clips = [];
+      for (let i = 0; i < expectedCount; i++) {
+        const sIdx = boundaries[i] * winSize;
+        const eIdx = Math.min(ch.length, boundaries[i + 1] * winSize);
+        clips.push(encodeWavSlice(ch.subarray(sIdx, eIdx), sr));
+      }
+      return clips;
+    }
+
+    async function batchGenerateAndCache(texts, label) {
+      const joined = texts.map(t => t.replace(/\.$/, "") + ".").join(" <short pause> <short pause> ");
+      const stylePrompt = `Warm, cheerful British English primary school teacher with a clear UK accent reading a list of ${label} very clearly, leaving a distinct 1-second silent pause between each item.`;
+      const fullBlob = await callGemini38Raw(joined, stylePrompt);
+      const clips = await sliceWavIntoClips(fullBlob, texts.length);
+      for (let i = 0; i < texts.length; i++) {
+        await dbPutClip(makeCacheKey(texts[i]), clips[i]);
+      }
+      return clips.length;
+    }
+
+    function speakFallbackBrowser(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-GB";
+        u.rate = state.slowVoice ? 0.78 : 0.96;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function setTTSStatus(msg, isError = false) {
+      const el = document.getElementById("tts-status");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-xs font-semibold ${isError ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}`;
+    }
+
+    function updateVoiceBadge() {
+      const btn = document.getElementById("btn-voice-settings");
+      const footer = document.getElementById("voice-mode-footer");
+      if (!btn) return;
+      if (state.apiKey.trim()) {
+        btn.className = "px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer flex items-center gap-1.5";
+        btn.textContent = state.isSpeaking
+          ? `🎙️ Speaking (${state.ttsVoice})...`
+          : `🎙️ Gemini 3.8 • ${state.ttsVoice}`;
+        if (footer) {
+          footer.textContent = `Voice Engine: Google AI Studio (${state.ttsModel}, voice: ${state.ttsVoice}, British English) with local browser cache.`;
+        }
+      } else if (embeddedAudioMap.size > 0) {
+        btn.className = "px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer flex items-center gap-1.5";
+        btn.textContent = state.isSpeaking
+          ? "🎙️ Speaking (Offline Pack)..."
+          : `📦 Offline Voice (${embeddedAudioMap.size} clips)`;
+        if (footer) {
+          footer.textContent = `Voice Engine: Saved Offline Gemini 3.8 British English Pack (${embeddedAudioMap.size} clips, no API key needed).`;
+        }
+      } else {
+        btn.className = "px-3 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition cursor-pointer flex items-center gap-1.5";
+        btn.textContent = "🎙️ Enable AI Studio 3.8 Voice";
+        if (footer) {
+          footer.textContent = "Currently using built-in browser voice. Click “Enable AI Studio 3.8 Voice” above for natural Gemini 3.8 pronunciation.";
+        }
+      }
+    }
+
+    async function speak(text) {
+      const token = ++activeSpeakToken;
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); } catch {}
+        activeAudioEl = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+
+      const trimmed = text.trim();
+      const cachedBlob = (await dbGetClip(makeCacheKey(trimmed))) || embeddedAudioMap.get(trimmed);
+
+      if (!cachedBlob && !state.apiKey.trim()) {
+        speakFallbackBrowser(trimmed);
+        return;
+      }
+
+      state.isSpeaking = true;
+      updateVoiceBadge();
+
+      try {
+        const blob = cachedBlob || (await fetchGemini38TTS(trimmed));
+        if (token !== activeSpeakToken) return;
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.playbackRate = state.slowVoice ? 0.86 : 1.0;
+        activeAudioEl = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (token === activeSpeakToken) {
+            state.isSpeaking = false;
+            updateVoiceBadge();
+          }
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (token === activeSpeakToken) {
+            state.isSpeaking = false;
+            updateVoiceBadge();
+          }
+        };
+        await audio.play();
+      } catch (err) {
+        if (token !== activeSpeakToken) return;
+        state.isSpeaking = false;
+        updateVoiceBadge();
+        setTTSStatus(`Gemini 3.8 TTS error (${err.message}). Falling back to browser voice.`, true);
+        speakFallbackBrowser(trimmed);
+      }
+    }
+
+    function addStars(n) {
+      state.stars += n;
+      const el = document.getElementById("star-count");
+      if (el) {
+        el.textContent = state.stars;
+        el.parentElement.classList.remove("animate-pop");
+        void el.parentElement.offsetWidth;
+        el.parentElement.classList.add("animate-pop");
+      }
+    }
+
+    function stopAutoPlay() {
+      if (state.autoPlayTimer) {
+        clearInterval(state.autoPlayTimer);
+        state.autoPlayTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 6. HEADER & PHASE NAV RENDERING
+    // =========================================================================
+    function renderUnitBar() {
+      const bar = document.getElementById("unit-bar");
+      bar.innerHTML = UNITS.map(u => {
+        const active = state.unitId === u.id;
+        return `
+          <button type="button" data-unit="${u.id}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+              active
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+            }">
+            <span class="hidden sm:inline">${u.label}</span>
+            <span class="sm:hidden">${u.short}</span>
+          </button>`;
+      }).join("");
+
+      bar.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("tap");
+          stopAutoPlay();
+          state.unitId = Number(btn.dataset.unit);
+          state.slideIdx = 0;
+          initCurrentPhase();
+          renderAll();
+        });
+      });
+    }
+
+    function renderPhaseNav() {
+      const nav = document.getElementById("phase-nav");
+      nav.innerHTML = PHASES.map(p => {
+        const active = state.phase === p.id;
+        const done = state.completedPhases.has(p.id);
+        return `
+          <button type="button" data-phase="${p.id}"
+            class="relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition cursor-pointer text-center ${
+              active
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-md scale-[1.02]"
+                : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+            }">
+            ${done ? `<span class="absolute top-1 right-1.5 text-xs" title="Phase Completed">✅</span>` : ""}
+            <span class="text-xl sm:text-2xl leading-none">${p.icon}</span>
+            <span class="text-xs sm:text-sm font-extrabold mt-1 leading-tight">${p.id}. ${p.title}</span>
+            <span class="hidden sm:block text-xs opacity-80 leading-tight mt-0.5">${p.sub}</span>
+          </button>`;
+      }).join("");
+
+      nav.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("tap");
+          stopAutoPlay();
+          state.phase = Number(btn.dataset.phase);
+          initCurrentPhase();
+          renderAll();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. PHASE 1: INTERACTIVE FLASHCARD SLIDES (SEE & SAY)
+    // =========================================================================
+    function renderPhase1() {
+      const pool = getPool();
+      if (state.slideIdx >= pool.length) state.slideIdx = 0;
+      const item = pool[state.slideIdx];
+      const unitObj = UNITS.find(u => u.id === item.unit);
+      const isAuto = Boolean(state.autoPlayTimer);
+
+      const stage = document.getElementById("stage");
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold text-white ${unitObj.color}">${unitObj.label}</span>
+            <span class="text-xs font-bold text-[var(--muted-foreground)] tabular-nums">Slide ${state.slideIdx + 1} / ${pool.length}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-hide-word" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+              ${state.showWord ? "🙈 Hide Word (Quiz Mode)" : "👁️ Show Word"}
+            </button>
+            <button id="btn-autoplay" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                isAuto
+                  ? "bg-rose-500 text-white border-transparent"
+                  : "bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]"
+              }">
+              ${isAuto ? "⏹ Stop Slideshow" : "▶️ Auto-Play"}
+            </button>
+          </div>
+        </div>
+
+        <div class="my-5 flex-1 flex flex-col items-center justify-center text-center animate-pop">
+          <button id="slide-speak-card" type="button"
+            class="group w-full max-w-md rounded-3xl p-6 sm:p-8 bg-[var(--content)] border-2 border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer shadow-sm">
+            <div class="animate-float mb-4">
+              ${renderVisual(item, "w-32 h-32 sm:w-40 sm:h-40 text-8xl sm:text-9xl")}
+            </div>
+
+            ${state.showWord
+              ? `<div class="text-4xl sm:text-6xl font-black tracking-wide mb-2">${highlightPhonics(item.word, item.phonics)}</div>
+                 <div class="text-base sm:text-lg text-[var(--muted-foreground)] font-semibold mb-4">“${item.full}”</div>`
+              : `<div class="text-2xl sm:text-3xl font-extrabold text-[var(--muted-foreground)] mb-4">What is this? Tap to hear!</div>`
+            }
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm shadow">
+                🔊 Say Word
+              </span>
+              <span id="btn-say-sent" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold text-sm hover:bg-emerald-500/25">
+                🗣️ Say Sentence
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+          <button id="btn-prev" type="button"
+            class="px-5 py-3 rounded-2xl font-extrabold text-sm sm:text-base bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+            ⬅️ Back
+          </button>
+
+          <div class="hidden sm:flex items-center gap-1 flex-wrap justify-center max-w-xs">
+            ${pool.slice(0, 12).map((_, idx) => `
+              <span class="w-2.5 h-2.5 rounded-full ${idx === state.slideIdx % 12 ? "bg-[var(--primary)] scale-125" : "bg-[var(--border)]"}"></span>
+            `).join("")}
+          </div>
+
+          <button id="btn-next" type="button"
+            class="px-6 py-3 rounded-2xl font-extrabold text-sm sm:text-base bg-[var(--primary)] text-[var(--primary-foreground)] shadow hover:opacity-95 transition cursor-pointer">
+            Next ➡️
+          </button>
+        </div>
+      `;
+
+      document.getElementById("slide-speak-card").addEventListener("click", (e) => {
+        if (e.target.closest("#btn-say-sent")) {
+          e.stopPropagation();
+          speak(item.full);
+          return;
+        }
+        speak(item.word);
+      });
+
+      document.getElementById("btn-hide-word").addEventListener("click", () => {
+        playTone("tap");
+        state.showWord = !state.showWord;
+        renderPhase1();
+      });
+
+      document.getElementById("btn-autoplay").addEventListener("click", () => {
+        playTone("tap");
+        if (state.autoPlayTimer) {
+          stopAutoPlay();
+        } else {
+          speak(item.word);
+          state.autoPlayTimer = setInterval(() => {
+            const p = getPool();
+            state.slideIdx = (state.slideIdx + 1) % p.length;
+            renderPhase1();
+            speak(p[state.slideIdx].word);
+          }, 3400);
+        }
+        renderPhase1();
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        playTone("tap");
+        state.slideIdx = (state.slideIdx - 1 + pool.length) % pool.length;
+        renderPhase1();
+        speak(pool[state.slideIdx].word);
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        playTone("tap");
+        if (state.slideIdx === pool.length - 1 && !state.completedPhases.has(1)) {
+          state.completedPhases.add(1);
+          addStars(3);
+          playTone("win");
+          renderPhaseNav();
+        }
+        state.slideIdx = (state.slideIdx + 1) % pool.length;
+        renderPhase1();
+        speak(pool[state.slideIdx].word);
+      });
+    }
+
+    // =========================================================================
+    // 8. PHASE 2: LISTEN & PICK (LISTENING GAME)
+    // =========================================================================
+    function nextListenQuestion() {
+      const pool = getPool();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const others = shuffle(WORDS.filter(w => w.word !== target.word)).slice(0, 3);
+      state.listenQ = {
+        target,
+        choices: shuffle([target, ...others]),
+        picked: null,
+        wrongWords: new Set()
+      };
+      state.listenLocked = false;
+    }
+
+    function renderPhase2(autoSpeak = false) {
+      if (!state.listenQ) nextListenQuestion();
+      const { target, choices, picked, wrongWords } = state.listenQ;
+      const goal = 6;
+      const stage = document.getElementById("stage");
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">👂 Phase 2: Listen &amp; Pick the Picture</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Listen carefully and tap the matching picture! (${Math.min(state.listenScore, goal)}/${goal} for Phase Badge)</p>
+          </div>
+          <div class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            Score: ${state.listenScore}
+          </div>
+        </div>
+
+        <div class="my-5 flex-1 flex flex-col items-center justify-center gap-5">
+          <button id="btn-listen-replay" type="button"
+            class="px-7 py-4 rounded-3xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-lg sm:text-xl shadow-md hover:opacity-95 active:scale-95 transition flex items-center gap-3 cursor-pointer">
+            <span class="text-2xl">🔊</span>
+            <span>Listen Again</span>
+          </button>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-3xl">
+            ${choices.map(c => {
+              const isCorrectPicked = picked === c.word && c.word === target.word;
+              const isWrong = wrongWords.has(c.word);
+              let cls = "bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]";
+              if (isCorrectPicked) cls = "bg-emerald-500/20 border-emerald-500 ring-2 ring-emerald-500/40 animate-pop";
+              else if (isWrong) cls = "bg-rose-500/10 border-rose-400 opacity-50 animate-shake";
+              return `
+                <button type="button" data-word="${c.word}"
+                  class="card-flip rounded-3xl p-4 sm:p-5 border-2 flex flex-col items-center justify-center gap-2 cursor-pointer ${cls}">
+                  ${renderVisual(c, "w-20 h-20 sm:w-24 sm:h-24 text-6xl sm:text-7xl")}
+                  ${isCorrectPicked ? `<span class="text-lg font-black text-emerald-600 dark:text-emerald-400">${c.word} ✅</span>` : `<span class="text-xs font-bold text-[var(--muted-foreground)]">Tap me!</span>`}
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[var(--border)]">
+          <div class="text-xs sm:text-sm font-bold text-[var(--muted-foreground)]">
+            ${picked ? `🎉 Awesome! That's <b>${target.word}</b>!` : "Tap the picture that matches the voice."}
+          </div>
+          <button id="btn-listen-next" type="button"
+            class="px-5 py-2.5 rounded-2xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer ${picked ? "" : "opacity-50"}">
+            Next Word ➡️
+          </button>
+        </div>
+      `;
+
+      if (autoSpeak) setTimeout(() => speak(target.word), 180);
+
+      document.getElementById("btn-listen-replay").addEventListener("click", () => speak(target.word));
+
+      stage.querySelectorAll("button[data-word]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.listenLocked) return;
+          const w = btn.dataset.word;
+          if (w === target.word) {
+            state.listenLocked = true;
+            state.listenQ.picked = w;
+            state.listenScore++;
+            state.listenTotal++;
+            addStars(1);
+            playTone("good");
+            speak(target.full);
+            if (state.listenScore >= goal && !state.completedPhases.has(2)) {
+              state.completedPhases.add(2);
+              addStars(3);
+              playTone("win");
+              renderPhaseNav();
+            }
+            renderPhase2(false);
+          } else {
+            state.listenQ.wrongWords.add(w);
+            playTone("bad");
+            speak(target.word);
+            renderPhase2(false);
+          }
+        });
+      });
+
+      document.getElementById("btn-listen-next").addEventListener("click", () => {
+        playTone("tap");
+        nextListenQuestion();
+        renderPhase2(true);
+      });
+    }
+
+    // =========================================================================
+    // 9. PHASE 3: MEMORY MATCH (PICTURE <-> WORD)
+    // =========================================================================
+    function initMemoryGame() {
+      const pool = getPool();
+      const chosen = shuffle(pool).slice(0, Math.min(6, pool.length));
+      const deck = [];
+      chosen.forEach((item, idx) => {
+        deck.push({ id: `p-${idx}`, word: item.word, type: "pic", item });
+        deck.push({ id: `w-${idx}`, word: item.word, type: "word", item });
+      });
+      state.matchCards = shuffle(deck);
+      state.matchFlipped = [];
+      state.matchMatched = new Set();
+      state.matchLock = false;
+      state.matchMoves = 0;
+    }
+
+    function renderPhase3() {
+      if (!state.matchCards.length) initMemoryGame();
+      const totalPairs = state.matchCards.length / 2;
+      const foundPairs = state.matchMatched.size;
+      const won = foundPairs === totalPairs;
+      const stage = document.getElementById("stage");
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">🃏 Phase 3: Picture &amp; Word Memory Match</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Flip two cards to match each picture with its English word!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+              Pairs: ${foundPairs} / ${totalPairs}
+            </span>
+            <button id="btn-match-reset" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+              🔄 New Cards
+            </button>
+          </div>
+        </div>
+
+        <div class="my-5 flex-1 flex flex-col items-center justify-center">
+          ${won ? `
+            <div class="mb-4 px-5 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-center animate-pop">
+              <div class="text-lg font-black text-emerald-600 dark:text-emerald-400">🎉 Amazing Memory! You matched all ${totalPairs} pairs in ${state.matchMoves} tries!</div>
+              <button id="btn-match-again" type="button" class="mt-2 px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm cursor-pointer">Play Another Round ➡️</button>
+            </div>
+          ` : ""}
+
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full max-w-3xl">
+            ${state.matchCards.map((c, idx) => {
+              const isMatched = state.matchMatched.has(c.word);
+              const isFlipped = isMatched || state.matchFlipped.includes(idx);
+              return `
+                <button type="button" data-idx="${idx}"
+                  class="card-flip h-24 sm:h-28 rounded-2xl border-2 p-2 flex items-center justify-center cursor-pointer transition ${
+                    isMatched
+                      ? "bg-emerald-500/15 border-emerald-500"
+                      : isFlipped
+                        ? "bg-[var(--content)] border-[var(--primary)] shadow-md"
+                        : "bg-gradient-to-br from-indigo-500 to-sky-500 border-transparent text-white hover:opacity-95 shadow"
+                  }">
+                  ${isFlipped
+                    ? (c.type === "pic"
+                        ? renderVisual(c.item, "w-16 h-16 sm:w-20 sm:h-20 text-5xl sm:text-6xl")
+                        : `<span class="text-xl sm:text-2xl font-black tracking-wide">${c.word}</span>`)
+                    : `<span class="text-3xl font-black opacity-90">?</span>`
+                  }
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex justify-between">
+          <span>Tries: <strong class="text-[var(--foreground)]">${state.matchMoves}</strong></span>
+          <span>Match a picture 🖼️ with its word 🔤</span>
+        </div>
+      `;
+
+      document.getElementById("btn-match-reset").addEventListener("click", () => {
+        playTone("tap");
+        initMemoryGame();
+        renderPhase3();
+      });
+
+      const againBtn = document.getElementById("btn-match-again");
+      if (againBtn) {
+        againBtn.addEventListener("click", () => {
+          playTone("tap");
+          initMemoryGame();
+          renderPhase3();
+        });
+      }
+
+      stage.querySelectorAll("button[data-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.matchLock) return;
+          const idx = Number(btn.dataset.idx);
+          const card = state.matchCards[idx];
+          if (state.matchMatched.has(card.word) || state.matchFlipped.includes(idx)) return;
+
+          playTone("tap");
+          state.matchFlipped.push(idx);
+          if (card.type === "word") speak(card.word);
+          renderPhase3();
+
+          if (state.matchFlipped.length === 2) {
+            state.matchMoves++;
+            const [i1, i2] = state.matchFlipped;
+            const c1 = state.matchCards[i1];
+            const c2 = state.matchCards[i2];
+            if (c1.word === c2.word && c1.type !== c2.type) {
+              state.matchMatched.add(c1.word);
+              state.matchFlipped = [];
+              addStars(2);
+              playTone("good");
+              speak(c1.word);
+              if (state.matchMatched.size === totalPairs) {
+                if (!state.completedPhases.has(3)) {
+                  state.completedPhases.add(3);
+                  addStars(3);
+                  renderPhaseNav();
+                }
+                setTimeout(() => playTone("win"), 260);
+              }
+              renderPhase3();
+            } else {
+              state.matchLock = true;
+              setTimeout(() => {
+                state.matchFlipped = [];
+                state.matchLock = false;
+                renderPhase3();
+              }, 850);
+            }
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. PHASE 4: LETTER BUILDER (UNSCRAMBLE & SPELL)
+    // =========================================================================
+    function nextSpellWord() {
+      const pool = getPool();
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const letters = item.word.split("").map((ch, i) => ({ id: i, ch, used: false }));
+      let scrambled = shuffle(letters);
+      if (item.word.length > 2 && scrambled.map(x => x.ch).join("") === item.word) {
+        scrambled = shuffle(letters);
+      }
+      state.spellWord = item;
+      state.spellTiles = scrambled;
+      state.spellAnswer = [];
+      state.spellDone = false;
+    }
+
+    function renderPhase4(autoSpeak = false) {
+      if (!state.spellWord) nextSpellWord();
+      const item = state.spellWord;
+      const goal = 5;
+      const stage = document.getElementById("stage");
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">🔤 Phase 4: Letter Builder (Unscramble)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Tap the letters in order to spell the word! (${Math.min(state.spellScore, goal)}/${goal} for Phase Badge)</p>
+          </div>
+          <div class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            Spelled: ${state.spellScore}
+          </div>
+        </div>
+
+        <div class="my-5 flex-1 flex flex-col items-center justify-center gap-5">
+          <div class="flex flex-col items-center gap-2">
+            <button id="btn-spell-speak" type="button" class="cursor-pointer group flex flex-col items-center">
+              ${renderVisual(item, "w-28 h-28 sm:w-32 sm:h-32 text-7xl sm:text-8xl")}
+              <span class="mt-2 px-3 py-1 rounded-full text-xs font-bold bg-[var(--content)] border border-[var(--border)] group-hover:border-[var(--primary)]">
+                🔊 Hear Word
+              </span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            ${item.word.split("").map((ch, idx) => {
+              const placed = state.spellAnswer[idx];
+              const isFirstHint = idx === 0 && !placed;
+              return `
+                <button type="button" data-slot="${idx}"
+                  class="w-12 h-14 sm:w-14 sm:h-16 rounded-2xl border-2 text-2xl sm:text-3xl font-black flex items-center justify-center transition ${
+                    state.spellDone
+                      ? "bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400 animate-pop"
+                      : placed
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow cursor-pointer"
+                        : "bg-[var(--content)] border-dashed border-[var(--border)] text-[var(--muted-foreground)]/40"
+                  }">
+                  ${placed ? placed.ch : (isFirstHint ? ch : "")}
+                </button>`;
+            }).join("")}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 min-h-[64px]">
+            ${state.spellTiles.map(t => `
+              <button type="button" data-tile="${t.id}" ${t.used || state.spellDone ? "disabled" : ""}
+                class="w-12 h-14 sm:w-14 sm:h-16 rounded-2xl border-2 text-2xl sm:text-3xl font-black transition ${
+                  t.used
+                    ? "opacity-20 border-[var(--border)] bg-[var(--content)] scale-90"
+                    : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)] hover:-translate-y-0.5 shadow-sm cursor-pointer active:scale-95"
+                }">
+                ${t.ch}
+              </button>
+            `).join("")}
+          </div>
+
+          ${state.spellDone ? `
+            <div class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 animate-pop">
+              🎉 Super spelling! <strong>${item.word}</strong> — “${item.full}”
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <button id="btn-spell-clear" type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+              🧹 Clear
+            </button>
+            <button id="btn-spell-hint" type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer">
+              💡 Hint
+            </button>
+          </div>
+          <button id="btn-spell-next" type="button"
+            class="px-5 py-2.5 rounded-2xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            Next Word ➡️
+          </button>
+        </div>
+      `;
+
+      if (autoSpeak) setTimeout(() => speak(item.word), 180);
+
+      document.getElementById("btn-spell-speak").addEventListener("click", () => speak(item.word));
+
+      document.getElementById("btn-spell-clear").addEventListener("click", () => {
+        if (state.spellDone) return;
+        playTone("tap");
+        state.spellTiles.forEach(t => t.used = false);
+        state.spellAnswer = [];
+        renderPhase4(false);
+      });
+
+      document.getElementById("btn-spell-hint").addEventListener("click", () => {
+        if (state.spellDone) return;
+        const nextIdx = state.spellAnswer.length;
+        const neededChar = item.word[nextIdx];
+        const tile = state.spellTiles.find(t => !t.used && t.ch === neededChar);
+        if (tile) placeSpellTile(tile.id);
+      });
+
+      document.getElementById("btn-spell-next").addEventListener("click", () => {
+        playTone("tap");
+        nextSpellWord();
+        renderPhase4(true);
+      });
+
+      stage.querySelectorAll("button[data-tile]").forEach(btn => {
+        btn.addEventListener("click", () => placeSpellTile(Number(btn.dataset.tile)));
+      });
+
+      stage.querySelectorAll("button[data-slot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.spellDone) return;
+          const slotIdx = Number(btn.dataset.slot);
+          const placed = state.spellAnswer[slotIdx];
+          if (!placed) return;
+          playTone("tap");
+          placed.used = false;
+          state.spellAnswer.splice(slotIdx, 1);
+          renderPhase4(false);
+        });
+      });
+    }
+
+    function placeSpellTile(tileId) {
+      if (state.spellDone) return;
+      const tile = state.spellTiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      const targetWord = state.spellWord.word;
+      const nextIdx = state.spellAnswer.length;
+
+      if (tile.ch !== targetWord[nextIdx]) {
+        playTone("bad");
+        const btn = document.querySelector(`button[data-tile="${tileId}"]`);
+        if (btn) {
+          btn.classList.add("animate-shake", "border-rose-500");
+          setTimeout(() => btn.classList.remove("animate-shake", "border-rose-500"), 400);
+        }
+        return;
+      }
+
+      playTone("tap");
+      tile.used = true;
+      state.spellAnswer.push(tile);
+
+      if (state.spellAnswer.length === targetWord.length) {
+        state.spellDone = true;
+        state.spellScore++;
+        state.spellTotal++;
+        addStars(2);
+        playTone("good");
+        speak(state.spellWord.full);
+        if (state.spellScore >= 5 && !state.completedPhases.has(4)) {
+          state.completedPhases.add(4);
+          addStars(3);
+          setTimeout(() => playTone("win"), 350);
+          renderPhaseNav();
+        }
+      }
+      renderPhase4(false);
+    }
+
+    // =========================================================================
+    // 11. PHASE 5: SENTENCE HERO (FILL IN THE BLANK)
+    // =========================================================================
+    function nextSentenceQuestion() {
+      const pool = getPool();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = shuffle(WORDS.filter(w => w.word !== target.word)).slice(0, 2);
+      state.sentQ = {
+        target,
+        choices: shuffle([target, ...distractors]),
+        solved: false,
+        wrongWords: new Set()
+      };
+      state.sentLocked = false;
+    }
+
+    function renderPhase5() {
+      if (!state.sentQ) nextSentenceQuestion();
+      const { target, choices, solved, wrongWords } = state.sentQ;
+      const goal = 6;
+      const stage = document.getElementById("stage");
+
+      const displaySentence = target.sentence.replace(
+        "___",
+        solved
+          ? `<span class="px-3 py-0.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 underline decoration-2">${target.word}</span>`
+          : `<span class="inline-block min-w-[90px] border-b-4 border-[var(--primary)] mx-1">&nbsp;</span>`
+      );
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">💬 Phase 5: Sentence Hero</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Look at the picture and complete the sentence! (${Math.min(state.sentScore, goal)}/${goal} for Phase Badge)</p>
+          </div>
+          <div class="text-xs font-bold px-3 py-1.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400">
+            Score: ${state.sentScore}
+          </div>
+        </div>
+
+        <div class="my-5 flex-1 flex flex-col items-center justify-center gap-6 text-center">
+          <div class="animate-pop">
+            ${renderVisual(target, "w-28 h-28 sm:w-36 sm:h-36 text-8xl")}
+          </div>
+
+          <div class="text-2xl sm:text-4xl font-black tracking-tight px-4">
+            ${displaySentence}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
+            ${choices.map((c, idx) => {
+              const label = ["A", "B", "C"][idx];
+              const isRight = solved && c.word === target.word;
+              const isWrong = wrongWords.has(c.word);
+              let cls = "bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]";
+              if (isRight) cls = "bg-emerald-500/20 border-emerald-500 ring-2 ring-emerald-500/40 animate-pop";
+              else if (isWrong) cls = "bg-rose-500/10 border-rose-400 opacity-50 animate-shake";
+              return `
+                <button type="button" data-choice="${c.word}"
+                  class="card-flip px-5 py-4 rounded-2xl border-2 font-black text-xl sm:text-2xl flex items-center justify-center gap-2 cursor-pointer ${cls}">
+                  <span class="w-8 h-8 rounded-full bg-[var(--card)] border border-[var(--border)] text-sm flex items-center justify-center">${label}</span>
+                  <span>${c.word}</span>
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[var(--border)]">
+          <button id="btn-sent-listen" type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+            🔊 Read Sentence
+          </button>
+          <button id="btn-sent-next" type="button"
+            class="px-5 py-2.5 rounded-2xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer ${solved ? "" : "opacity-50"}">
+            Next Sentence ➡️
+          </button>
+        </div>
+      `;
+
+      document.getElementById("btn-sent-listen").addEventListener("click", () => {
+        speak(target.full);
+      });
+
+      stage.querySelectorAll("button[data-choice]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.sentLocked) return;
+          const w = btn.dataset.choice;
+          if (w === target.word) {
+            state.sentLocked = true;
+            state.sentQ.solved = true;
+            state.sentScore++;
+            state.sentTotal++;
+            addStars(2);
+            playTone("good");
+            speak(target.full);
+            if (state.sentScore >= goal && !state.completedPhases.has(5)) {
+              state.completedPhases.add(5);
+              addStars(5);
+              setTimeout(() => playTone("win"), 350);
+              renderPhaseNav();
+            }
+            renderPhase5();
+          } else {
+            state.sentQ.wrongWords.add(w);
+            playTone("bad");
+            renderPhase5();
+          }
+        });
+      });
+
+      document.getElementById("btn-sent-next").addEventListener("click", () => {
+        playTone("tap");
+        nextSentenceQuestion();
+        renderPhase5();
+      });
+    }
+
+    // =========================================================================
+    // 12. CONTROLLER, AI STUDIO 3.8 PANEL & KEYBOARD SUPPORT
+    // =========================================================================
+    function initCurrentPhase() {
+      if (state.phase === 1) state.slideIdx = 0;
+      if (state.phase === 2) nextListenQuestion();
+      if (state.phase === 3) initMemoryGame();
+      if (state.phase === 4) nextSpellWord();
+      if (state.phase === 5) nextSentenceQuestion();
+    }
+
+    function renderAll() {
+      updateVoiceBadge();
+      renderUnitBar();
+      renderPhaseNav();
+      if (state.phase === 1) renderPhase1();
+      else if (state.phase === 2) renderPhase2(true);
+      else if (state.phase === 3) renderPhase3();
+      else if (state.phase === 4) renderPhase4(true);
+      else if (state.phase === 5) renderPhase5();
+    }
+
+    // Wire AI Studio 3.8 Settings Panel
+    const ttsPanel = document.getElementById("tts-panel");
+    const inputKey = document.getElementById("input-api-key");
+    const selectModel = document.getElementById("select-model");
+    const selectVoice = document.getElementById("select-voice");
+
+    inputKey.value = state.apiKey;
+    selectModel.value = state.ttsModel;
+    selectVoice.value = state.ttsVoice;
+
+    document.getElementById("btn-voice-settings").addEventListener("click", () => {
+      playTone("tap");
+      ttsPanel.classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-close-tts").addEventListener("click", () => {
+      playTone("tap");
+      ttsPanel.classList.add("hidden");
+    });
+
+    document.getElementById("btn-toggle-key").addEventListener("click", () => {
+      inputKey.type = inputKey.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("btn-save-tts").addEventListener("click", () => {
+      state.apiKey = inputKey.value.trim();
+      state.ttsModel = selectModel.value;
+      state.ttsVoice = selectVoice.value;
+      safeStorageSet("g1_gemini_api_key", state.apiKey);
+      safeStorageSet("g1_gemini_tts_model", state.ttsModel);
+      safeStorageSet("g1_gemini_tts_voice", state.ttsVoice);
+      updateVoiceBadge();
+
+      if (!state.apiKey) {
+        setTTSStatus("Cleared API key — using browser voice.", false);
+      } else {
+        setTTSStatus(`✅ Saved (${state.ttsModel}, ${state.ttsVoice}). Click “⚡ Generate All 62 Clips” to cache everything in 2 requests!`, false);
+      }
+    });
+
+    document.getElementById("btn-preload-unit").addEventListener("click", async () => {
+      if (state.preloading) return;
+      state.apiKey = inputKey.value.trim();
+      state.ttsModel = selectModel.value;
+      state.ttsVoice = selectVoice.value;
+      if (!state.apiKey) {
+        setTTSStatus("Please paste your AI Studio API key first.", true);
+        return;
+      }
+      safeStorageSet("g1_gemini_api_key", state.apiKey);
+      safeStorageSet("g1_gemini_tts_model", state.ttsModel);
+      safeStorageSet("g1_gemini_tts_voice", state.ttsVoice);
+      updateVoiceBadge();
+
+      state.preloading = true;
+      try {
+        const allWords = WORDS.map(w => w.word);
+        const allSentences = WORDS.map(w => w.full);
+
+        setTTSStatus("Request 1/2: Generating all 31 vocabulary words...", false);
+        await batchGenerateAndCache(allWords, "31 English vocabulary words");
+
+        setTTSStatus("Request 2/2: Generating all 31 example sentences...", false);
+        await batchGenerateAndCache(allSentences, "31 short Grade 1 English sentences");
+
+        playTone("win");
+        setTTSStatus("✅ Done! All 62 clips cached in just 2 requests. Replays are now instant & offline!", false);
+      } catch (err) {
+        setTTSStatus(`⚠️ ${err.message} (Tip: if one model hit the 10/day free limit, switch between gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts!)`, true);
+      } finally {
+        state.preloading = false;
+      }
+    });
+
+    document.getElementById("btn-export-offline").addEventListener("click", async () => {
+      playTone("tap");
+      setTTSStatus("Building standalone offline HTML...", false);
+      const { clips, count, total } = await collectAllCachedClips();
+      if (count === 0) {
+        setTTSStatus("No cached clips yet! Click “⚡ Generate All 62 Clips” first.", true);
+        return;
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      // Clean transient runtime state & ensure API key is NEVER embedded
+      const keyInput = clone.querySelector("#input-api-key");
+      if (keyInput) keyInput.removeAttribute("value");
+      const panel = clone.querySelector("#tts-panel");
+      if (panel) panel.classList.add("hidden");
+      const stageEl = clone.querySelector("#stage");
+      if (stageEl) stageEl.innerHTML = "";
+      const unitEl = clone.querySelector("#unit-bar");
+      if (unitEl) unitEl.innerHTML = "";
+      const navEl = clone.querySelector("#phase-nav");
+      if (navEl) navEl.innerHTML = "";
+      const statusEl = clone.querySelector("#tts-status");
+      if (statusEl) statusEl.textContent = "";
+      const starEl = clone.querySelector("#star-count");
+      if (starEl) starEl.textContent = "0";
+
+      const oldPack = clone.querySelector("#embedded-audio-pack");
+      if (oldPack) oldPack.remove();
+
+      const packScript = document.createElement("script");
+      packScript.id = "embedded-audio-pack";
+      packScript.type = "application/json";
+      packScript.textContent = JSON.stringify({
+        model: state.ttsModel,
+        voice: state.ttsVoice,
+        accent: "en-GB",
+        clips
+      });
+      // Place in <head> so it is parsed and available BEFORE the main <script> boots!
+      clone.querySelector("head").appendChild(packScript);
+
+      const htmlStr = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const fileBlob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+      triggerDownload(fileBlob, `grade1-english-review-offline-${state.ttsVoice.toLowerCase()}.html`);
+      playTone("good");
+      setTTSStatus(`📦 Saved offline HTML with ${count}/${total} British English clips! Works on any PC with no API key.`, false);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", async () => {
+      playTone("tap");
+      const { clips, count, total } = await collectAllCachedClips();
+      if (count === 0) {
+        setTTSStatus("No cached clips yet! Click “⚡ Generate All 62 Clips” first.", true);
+        return;
+      }
+      const payload = JSON.stringify({
+        model: state.ttsModel,
+        voice: state.ttsVoice,
+        accent: "en-GB",
+        clips
+      });
+      triggerDownload(new Blob([payload], { type: "application/json" }), `grade1-audio-pack-${state.ttsVoice.toLowerCase()}.json`);
+      playTone("good");
+      setTTSStatus(`⬇️ Exported ${count}/${total} audio clips to JSON.`, false);
+    });
+
+    document.getElementById("input-import-json").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const pack = JSON.parse(text);
+        if (!pack || !pack.clips) throw new Error("Invalid audio pack file.");
+        let count = 0;
+        for (const [clipText, b64] of Object.entries(pack.clips)) {
+          const blob = base64ToBlob(b64, "audio/wav");
+          embeddedAudioMap.set(clipText.trim(), blob);
+          await dbPutClip(makeCacheKey(clipText.trim()), blob);
+          count++;
+        }
+        playTone("win");
+        updateVoiceBadge();
+        setTTSStatus(`✅ Imported ${count} audio clips! Ready to play offline.`, false);
+      } catch (err) {
+        setTTSStatus(`⚠️ Import failed: ${err.message}`, true);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btn-clear-cache").addEventListener("click", async () => {
+      playTone("tap");
+      await dbClearClips();
+      setTTSStatus("🗑️ Audio cache cleared.", false);
+    });
+
+    document.getElementById("btn-speed").addEventListener("click", (e) => {
+      state.slowVoice = !state.slowVoice;
+      e.currentTarget.textContent = state.slowVoice ? "🐢 Slow Voice" : "🐇 Normal Voice";
+      playTone("tap");
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      state.soundOn = !state.soundOn;
+      e.currentTarget.textContent = state.soundOn ? "🎵 SFX On" : "🔇 SFX Off";
+      if (state.soundOn) playTone("tap");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (state.phase !== 1) return;
+      const pool = getPool();
+      if (e.key === "ArrowRight") {
+        state.slideIdx = (state.slideIdx + 1) % pool.length;
+        renderPhase1();
+        speak(pool[state.slideIdx].word);
+      } else if (e.key === "ArrowLeft") {
+        state.slideIdx = (state.slideIdx - 1 + pool.length) % pool.length;
+        renderPhase1();
+        speak(pool[state.slideIdx].word);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        speak(pool[state.slideIdx].word);
+      }
+    });
+
+    // Boot: auto-load sibling audio-pack.json when hosted on GitHub Pages / web
+    async function tryAutoImportSiblingPack() {
+      if (embeddedAudioMap.size > 0) return;
+      const btn = document.getElementById("btn-voice-settings");
+      if (btn && !state.apiKey.trim()) {
+        btn.textContent = "⏳ Loading British Voice...";
+      }
+      const candidates = ["./audio-pack.json", "./grade1-audio-pack.json"];
+      for (const path of candidates) {
+        try {
+          const res = await fetch(path);
+          if (!res.ok) continue;
+          const pack = await res.json();
+          if (pack && pack.clips) {
+            for (const [clipText, b64] of Object.entries(pack.clips)) {
+              embeddedAudioMap.set(clipText.trim(), base64ToBlob(b64, "audio/wav"));
+            }
+            updateVoiceBadge();
+            return;
+          }
+        } catch {}
+      }
+      updateVoiceBadge();
+    }
+
+    loadEmbeddedAudioPack();
+    renderAll();
+    tryAutoImportSiblingPack();
+  </script>
+</body>
+</html>
