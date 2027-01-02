@@ -1061,7 +1061,7 @@
         updateFloorIndicator();
         const speedMult = getSpeedMultiplier();
         gameState.bubbles.forEach((b, i) => {
-            const individualMode = mode === 'chaos' ? MOVE_MODES_POOL[i % MOVE_MODES_POOL.length] : mode;
+            const individualMode = mode === 'chaos' ? MOVE_MODES_POOL[Math.floor(Math.random() * MOVE_MODES_POOL.length)] : mode;
             configureBubbleMotion(b, individualMode, speedMult, i, gameState.bubbles.length, true);
         });
     };
@@ -1189,6 +1189,17 @@
         return 1.0;
     }
 
+    function getRandomPosition(w, h, cw, ch, pad = 18) {
+        const minX = pad;
+        const maxX = Math.max(minX, cw - w - pad);
+        const minY = pad;
+        const maxY = Math.max(minY, ch - h - pad);
+        return {
+            x: minX + Math.random() * (maxX - minX),
+            y: minY + Math.random() * (maxY - minY)
+        };
+    }
+
     function configureBubbleMotion(b, moveType, speedMult, index, total, keepPosition = false) {
         b.moveType = moveType;
         b.rot = 0;
@@ -1199,69 +1210,63 @@
         const cw = Math.max(200, gameState.containerWidth);
         const ch = Math.max(200, gameState.containerHeight);
 
+        if (!keepPosition) {
+            const pos = getRandomPosition(b.w, b.h, cw, ch, 18);
+            b.x = pos.x;
+            b.y = pos.y;
+        }
+
         if (moveType === 'bounce') {
             const baseSpeed = 2.4 * speedMult;
             const varSpeed = 2.0 * speedMult;
             b.vx = (Math.random() * varSpeed + baseSpeed) * (Math.random() > 0.5 ? 1 : -1);
             b.vy = (Math.random() * varSpeed + baseSpeed) * (Math.random() > 0.5 ? 1 : -1);
         } else if (moveType === 'rabbit') {
-            // Walk & jump with gravity
+            // Completely random drop position, direction, speed & hop timing
             b.dir = Math.random() > 0.5 ? 1 : -1;
-            b.walkSpeed = (1.3 + Math.random() * 1.4) * speedMult;
+            b.walkSpeed = (1.3 + Math.random() * 1.5) * speedMult;
             b.vx = b.dir * b.walkSpeed;
-            b.vy = -(4 + Math.random() * 5) * Math.sqrt(speedMult);
+            b.vy = -(2 + Math.random() * 6) * Math.sqrt(speedMult);
             b.gravity = 0.34 * speedMult;
-            b.hopCooldown = Math.floor(12 + Math.random() * 45);
+            b.hopCooldown = Math.floor(8 + Math.random() * 52);
             b.isWalking = false;
-            if (!keepPosition) {
-                b.x = Math.max(10, Math.min(cw - b.w - 10, (cw / (total + 1)) * (index + 1) - b.w / 2 + (Math.random() * 40 - 20)));
-                b.y = Math.max(20, ch - b.h - 20 - Math.random() * (ch * 0.35));
-            }
         } else if (moveType === 'fish') {
-            // Smooth sinusoidal swimming with gentle darting
+            // Smooth sinusoidal swimming at random depth & horizontal position
             b.dir = Math.random() > 0.5 ? 1 : -1;
             b.swimSpeed = (1.8 + Math.random() * 1.8) * speedMult;
             b.vx = b.dir * b.swimSpeed;
             b.vy = 0;
-            b.baseY = keepPosition
-                ? Math.max(60, Math.min(ch - b.h - 60, b.y))
-                : Math.max(60, Math.min(ch - b.h - 60, 70 + Math.random() * Math.max(40, ch - b.h - 140)));
+            b.baseY = Math.max(50, Math.min(ch - b.h - 50, b.y));
             b.waveAmp = 24 + Math.random() * 42;
             b.waveFreq = (0.03 + Math.random() * 0.025) * speedMult;
-            b.dartTimer = 60 + Math.floor(Math.random() * 140);
-            if (!keepPosition) {
-                b.x = Math.random() * Math.max(20, cw - b.w - 20);
-                b.y = b.baseY;
-            }
+            b.dartTimer = 50 + Math.floor(Math.random() * 140);
         } else if (moveType === 'orbit') {
-            // Swirling vortex around center
+            // Swirling vortex around center at random angle, radius & direction
             const maxR = Math.max(80, Math.min(cw, ch) * 0.42 - Math.max(b.w, b.h) * 0.5);
-            const ringFrac = 0.28 + ((index % 3) * 0.26) + Math.random() * 0.16;
-            b.orbitRadius = Math.min(maxR, Math.max(65, maxR * ringFrac));
-            b.orbitAngle = (index / Math.max(1, total)) * Math.PI * 2 + Math.random() * 0.4;
-            b.orbitDir = index % 2 === 0 ? 1 : -1;
-            b.orbitSpeed = (0.012 + Math.random() * 0.014) * speedMult * b.orbitDir;
+            const ringFrac = 0.22 + Math.random() * 0.78;
+            b.orbitRadius = Math.min(maxR, Math.max(55, maxR * ringFrac));
+            b.orbitAngle = Math.random() * Math.PI * 2;
+            b.orbitDir = Math.random() > 0.5 ? 1 : -1;
+            b.orbitSpeed = (0.012 + Math.random() * 0.015) * speedMult * b.orbitDir;
             b.pulseAmp = 14 + Math.random() * 20;
             b.pulseFreq = 0.025 * speedMult;
+            if (!keepPosition) {
+                const cx = cw / 2 - b.w / 2;
+                const cy = ch / 2 - b.h / 2;
+                b.x = Math.max(8, Math.min(cw - b.w - 8, cx + Math.cos(b.orbitAngle) * b.orbitRadius));
+                b.y = Math.max(8, Math.min(ch - b.h - 8, cy + Math.sin(b.orbitAngle) * (b.orbitRadius * 0.78)));
+            }
         } else if (moveType === 'balloon') {
-            // Buoyant upward float with sway & seamless bottom wrap
+            // Buoyant upward float with random position & sway
             b.vy = -(1.1 + Math.random() * 1.4) * speedMult;
             b.swayAmp = (0.6 + Math.random() * 1.1) * speedMult;
             b.swayFreq = 0.025 + Math.random() * 0.02;
-            if (!keepPosition) {
-                b.x = Math.max(16, Math.random() * Math.max(20, cw - b.w - 32));
-                b.y = Math.random() * Math.max(20, ch - b.h);
-            }
         } else if (moveType === 'butterfly') {
-            // Organic wandering flutter
+            // Organic wandering flutter from random places
             b.angle = Math.random() * Math.PI * 2;
             b.turnRate = (Math.random() - 0.5) * 0.08;
             b.flutterSpeed = (2.0 + Math.random() * 1.8) * speedMult;
             b.hoverTimer = 0;
-            if (!keepPosition) {
-                b.x = cw / 2 - b.w / 2 + (Math.random() * 180 - 90);
-                b.y = ch / 2 - b.h / 2 + (Math.random() * 140 - 70);
-            }
         }
     }
 
@@ -1331,9 +1336,11 @@
         updateContainerSize();
         startQuestionTimer();
 
-        const chunks = gameState.mode === 'words'
+        // Shuffle all letters/words so they never spawn or appear in order
+        const rawChunks = gameState.mode === 'words'
             ? currentText.replace(/\s+/g, '').split('')
             : currentText.split(/\s+/);
+        const chunks = shuffleArray([...rawChunks]);
 
         const themeCfg = THEMES[gameState.theme] || THEMES.neon;
         const speedMult = getSpeedMultiplier();
@@ -1345,7 +1352,7 @@
             const inner = document.createElement('div');
             inner.className = 'bubble-inner';
             inner.style.background = themeCfg.gradients[Math.floor(Math.random() * themeCfg.gradients.length)];
-            inner.style.animationDelay = `${i * 0.045}s`;
+            inner.style.animationDelay = `${(Math.random() * 0.25).toFixed(3)}s`;
 
             const textSpan = document.createElement('span');
             textSpan.innerText = chunk;
@@ -1354,7 +1361,7 @@
             if (gameState.showThemeIcons) {
                 const iconEl = document.createElement('span');
                 iconEl.className = 'bubble-icon';
-                iconEl.innerText = themeCfg.icons[i % themeCfg.icons.length];
+                iconEl.innerText = themeCfg.icons[Math.floor(Math.random() * themeCfg.icons.length)];
                 inner.appendChild(iconEl);
             }
 
@@ -1365,15 +1372,15 @@
                 const rect = inner.getBoundingClientRect();
                 const w = rect.width || 84;
                 const h = rect.height || 84;
-                const x = (gameState.containerWidth / 2) - (w / 2) + (Math.random() * 120 - 60);
-                const y = (gameState.containerHeight / 2) - (h / 2) + (Math.random() * 120 - 60);
+                const pos = getRandomPosition(w, h, gameState.containerWidth, gameState.containerHeight, 18);
 
-                const b = { el, innerEl: inner, x, y, vx: 0, vy: 0, w, h, rot: 0, scaleX: 1, scaleY: 1, phase: 0 };
+                const b = { el, innerEl: inner, x: pos.x, y: pos.y, vx: 0, vy: 0, w, h, rot: 0, scaleX: 1, scaleY: 1, phase: 0 };
                 const moveType = gameState.moveMode === 'chaos'
-                    ? MOVE_MODES_POOL[i % MOVE_MODES_POOL.length]
+                    ? MOVE_MODES_POOL[Math.floor(Math.random() * MOVE_MODES_POOL.length)]
                     : gameState.moveMode;
 
                 configureBubbleMotion(b, moveType, speedMult, i, chunks.length, false);
+                b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
                 gameState.bubbles.push(b);
             });
         });
@@ -1390,7 +1397,6 @@
         gameState.lastFrameTime = performance.now();
 
         function update(now) {
-            // Normalize delta to ~60fps (clamped so tab-switching doesn't cause giant jumps)
             const dt = Math.min(2.2, Math.max(0.4, (now - gameState.lastFrameTime) / 16.667));
             gameState.lastFrameTime = now;
 
@@ -1450,7 +1456,6 @@
                     if (b.y >= floorY) {
                         b.y = floorY;
                         if (b.vy > 2.2) {
-                            // Landing squash
                             b.scaleX = 1.18;
                             b.scaleY = 0.84;
                             if (!soundPlayedThisFrame) { window.playBounceSound(); soundPlayedThisFrame = true; }
@@ -1458,11 +1463,9 @@
                         b.vy = 0;
                         b.hopCooldown -= dt;
 
-                        // Little waddle tilt while walking on the floor
                         b.rot = Math.sin(b.phase * 0.35) * 6 * b.dir;
 
                         if (b.hopCooldown <= 0) {
-                            // Occasionally reverse direction before hopping
                             if (Math.random() < 0.25) b.dir *= -1;
                             const speedMult = getSpeedMultiplier();
                             const bigJump = Math.random() < 0.4;
@@ -1474,29 +1477,22 @@
                             b.scaleY = 1.16;
                             if (!soundPlayedThisFrame) { window.playHopSound(); soundPlayedThisFrame = true; }
                         } else {
-                            // Walking pace along the floor
                             b.vx = b.dir * b.walkSpeed;
                         }
                     } else {
-                        // Mid-air subtle tilt in jump direction
                         b.rot = Math.max(-14, Math.min(14, b.vy * 1.1 * b.dir));
                     }
 
-                    // Smoothly relax squash-and-stretch back to 1
                     b.scaleX += (1 - b.scaleX) * 0.16 * dt;
                     b.scaleY += (1 - b.scaleY) * 0.16 * dt;
 
                 } else if (b.moveType === 'fish') {
-                    // Occasional playful fish dart
                     b.dartTimer -= dt;
                     if (b.dartTimer <= 0) {
-                        const speedMult = getSpeedMultiplier();
                         b.vx = b.dir * (b.swimSpeed * (1.35 + Math.random() * 0.5));
                         b.dartTimer = 90 + Math.random() * 160;
-                        // Gently drift target depth
                         b.baseY = Math.max(60, Math.min(ch - b.h - 60, b.baseY + (Math.random() * 120 - 60)));
                     } else {
-                        // Ease back to normal cruising speed
                         const targetVx = b.dir * b.swimSpeed;
                         b.vx += (targetVx - b.vx) * 0.03 * dt;
                     }
@@ -1506,7 +1502,6 @@
                     const waveY = b.baseY + Math.sin(b.phase * b.waveFreq) * b.waveAmp;
                     b.y += (waveY - b.y) * 0.12 * dt;
 
-                    // Turn smoothly at screen edges
                     if (b.x <= 8) {
                         b.x = 8;
                         b.dir = 1;
@@ -1522,7 +1517,6 @@
                     b.y = Math.max(8, Math.min(ch - b.h - 8, b.y));
                     const dy = (b.y - prevY) / Math.max(0.5, dt);
                     b.rot = Math.max(-18, Math.min(18, dy * 3.8 * b.dir));
-                    // Subtle tail-wiggle stretch
                     b.scaleX = 1 + Math.sin(b.phase * 0.25) * 0.04;
                     b.scaleY = 1 - Math.sin(b.phase * 0.25) * 0.03;
 
@@ -1547,7 +1541,6 @@
                     b.x += sway * dt;
                     b.y += b.vy * dt;
 
-                    // Wrap seamlessly from top to bottom
                     if (b.y + b.h < -10) {
                         b.y = ch + 8;
                         b.x = Math.max(16, Math.random() * Math.max(20, cw - b.w - 32));
@@ -1573,7 +1566,6 @@
                         b.x += Math.cos(b.angle) * b.flutterSpeed * dt;
                         b.y += (Math.sin(b.angle) * b.flutterSpeed + flutterBob) * dt;
 
-                        // Gently steer away from edges
                         const margin = 48;
                         if (b.x < margin) b.angle = Math.atan2(Math.sin(b.angle), Math.abs(Math.cos(b.angle)) + 0.4);
                         if (b.x + b.w > cw - margin) b.angle = Math.atan2(Math.sin(b.angle), -Math.abs(Math.cos(b.angle)) - 0.4);
